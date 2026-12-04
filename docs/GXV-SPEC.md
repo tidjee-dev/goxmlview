@@ -113,9 +113,9 @@ Mentor note (why this shape): the pipeline separates _what the developer wrote_ 
       id="contacts.list"
       type="list">
   <!-- exactly one root component element -->
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     ...
-  </layout>
+  </flex>
 </view>
 ```
 
@@ -139,7 +139,7 @@ Rules:
 | `list`    | Tabular/collection overview (typically contains a `table`)                                           |
 | `form`    | Create/edit form (typically inputs + save action)                                                    |
 | `detail`  | Read-focused single-record view (typically `field` components)                                       |
-| `kanban`  | Card-board view; in v1 composed from `layout`/`row`/`card`/`section` (no dedicated kanban component) |
+| `kanban`  | Card-board view; in v1 composed from `flex`/`grid`/`card` (no dedicated kanban component) |
 
 Future versions MAY add per-type structural rules, but that would be a minor-version addition with explicit migration notes, never a silent change.
 
@@ -259,30 +259,53 @@ Security note: `encoding/xml` does not resolve external entities by default, but
 
 All components below are built in. Applications MAY register additional components or libraries (§7.2), but the names below are reserved.
 
-Categories: `layout` (structure), `content` (read-only display), `form` (input), `data` (record display), `action` (interaction).
+Categories: `container` (structure), `content` (read-only display), `form` (input), `data` (record display), `action` (interaction).
 
 Notation: `Req` = required. `T` = translatable pair (literal XOR `-key`).
 
-### 6.1 Layout
+### 6.1 Containers
 
-#### `layout` (category: layout; allowed children: any except `view`, `column`, `option`)
+#### `flex` (category: container; allowed children: any except `view`, `column`, `option`)
 
-| Prop        | Type                        | Req | Default    | Notes                 |
-| ----------- | --------------------------- | --- | ---------- | --------------------- |
-| `direction` | enum `vertical\|horizontal` | no  | `vertical` | Main axis             |
-| `gap`       | integer 0–12                | no  | `4`        | Spacing scale step    |
-| `visible`   | expression                  | no  | —          | Conditional rendering |
+Linear container. Web adapters map it to a flex row/column, but the spec describes it axis-neutrally: `direction` selects the main axis, `align` positions children on the cross axis, `justify` distributes them on the main axis.
 
-#### `row` (category: layout; allowed children: any except `view`, `column`, `option`)
+| Prop        | Type                                       | Req | Default    | Notes                  |
+| ----------- | ------------------------------------------ | --- | ---------- | ---------------------- |
+| `direction` | enum `vertical\|horizontal`                | no  | `vertical` | Main axis              |
+| `align`     | enum `start\|center\|end\|stretch`         | no  | `start`    | Cross-axis alignment   |
+| `justify`   | enum `start\|center\|end\|between\|around` | no  | `start`    | Main-axis distribution |
+| `gap`       | integer 0–12                               | no  | `4`        | Spacing scale step     |
+| `visible`   | expression                                 | no  | —          | Conditional rendering  |
 
-| Prop      | Type                                       | Req | Default | Notes                  |
-| --------- | ------------------------------------------ | --- | ------- | ---------------------- |
-| `align`   | enum `start\|center\|end\|stretch`         | no  | `start` | Cross-axis alignment   |
-| `justify` | enum `start\|center\|end\|between\|around` | no  | `start` | Main-axis distribution |
-| `gap`     | integer 0–12                               | no  | `4`     |                        |
-| `visible` | expression                                 | no  | —       | Conditional rendering  |
+#### `grid` (category: container; allowed children: any except `view`, `column`, `option`)
 
-#### `card` (layout; allowed children: any except `view`, `column`, `option`)
+Two-dimensional container: N equal tracks with children auto-placed in document order. Covers dashboards, multi-column forms, and card boards without nested-container hacks. Web adapters map it to `display:grid` with `repeat(columns, 1fr)`; the spec stays in track/span terms so the contract is not CSS-specific.
+
+| Prop      | Type         | Req | Default | Notes                  |
+| --------- | ------------ | --- | ------- | ---------------------- |
+| `columns` | integer 1–12 | yes | —       | Number of equal tracks |
+| `gap`     | integer 0–12 | no  | `4`     | Spacing scale step     |
+| `visible` | expression   | no  | —       | Conditional rendering  |
+
+Grid-item hint: any element whose parent is `grid` MAY carry `span` (integer literal). It compiles to `properties.span = {"kind":"integer","value":N}` only when specified; absent means single-track (no materialized default). `span` on an element whose parent is not `grid`, or `span` greater than the parent's `columns`, is a validation error (§12 rule 7).
+
+Example (dashboard; `span="2"` cards cover two tracks):
+
+```xml
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="sales.dashboard" type="generic">
+  <flex direction="vertical" gap="4">
+    <heading level="1" text-key="sales.title"/>
+    <grid columns="3" gap="4">
+      <card title-key="sales.revenue"/>
+      <card title-key="sales.orders" span="2"/>
+      <card title-key="sales.top"/>
+      <card title-key="sales.map" span="2"/>
+    </grid>
+  </flex>
+</view>
+```
+
+#### `card` (category: container; allowed children: any except `view`, `column`, `option`)
 
 | Prop                  | Type         | Req | Default | Notes                                |
 | --------------------- | ------------ | --- | ------- | ------------------------------------ |
@@ -290,11 +313,11 @@ Notation: `Req` = required. `T` = translatable pair (literal XOR `-key`).
 | `gap`                 | integer 0–12 | no  | `4`     |                                      |
 | `visible`             | expression   | no  | —       |                                      |
 
-#### `section` (layout; allowed children: any except `view`, `column`, `option`)
+#### `section` (category: container; allowed children: any except `view`, `column`, `option`)
 
 Same shape as `card` (semantic grouping; visual treatment is the adapter's choice).
 
-#### `divider` (layout; leaf)
+#### `divider` (category: container; leaf)
 
 | Prop      | Type       | Req | Default | Notes                 |
 | --------- | ---------- | --- | ------- | --------------------- |
@@ -407,12 +430,12 @@ Rationale (mentor note): `<table data="contacts">` looks like it breaks the "ful
 
 ### 6.5 Children rules summary
 
-There is exactly one `column` component (the data column in §6.4). It is valid only as a direct child of `table`. There is no layout `column`: vertical stacking is `layout direction="vertical"`.
+There is exactly one `column` component (the data column in §6.4). It is valid only as a direct child of `table`. There is no layout `column`: vertical stacking is `flex direction="vertical"`.
 
 | Component                          | Allowed children                                                                                     |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `view`                             | Exactly one root component                                                                           |
-| `layout`, `row`, `card`, `section` | Any component except `view`, `column`, `option`                                                      |
+| `flex`, `grid`, `card`, `section`  | Any component except `view`, `column`, `option`                                                      |
 | `select`                           | `option` only (zero or more)                                                                         |
 | `table`                            | `column` only (one or more)                                                                          |
 | Leaf (no children)                 | `divider`, `heading`, `text`, `button`, `input`, `textarea`, `option`, `checkbox`, `column`, `field` |
@@ -646,7 +669,7 @@ The compiler produces a TYPED runtime representation (Go structs), serialized wi
 
 Determinism: sibling order preserved; map key order in JSON output follows `encoding/json` (sorted keys) — byte-identical output for identical input. No timestamps, no random IDs.
 
-Defaults are materialized: the compiler MUST emit every property that has a spec default (§6) even when the source omits it, so adapters never apply defaults themselves and golden tests compare fully populated nodes. Materialized defaults in v1: `layout.direction=vertical`, `layout.gap=4`, `row.align=start`, `row.justify=start`, `row.gap=4`, `card.gap=4`, `section.gap=4`, `button.variant=secondary`, `input`/`textarea`/`select` `required=false`, `input`/`textarea` `input-type=text`. See the populated `input` node in §11.5.
+Defaults are materialized: the compiler MUST emit every property that has a spec default (§6) even when the source omits it, so adapters never apply defaults themselves and golden tests compare fully populated nodes. Materialized defaults in v1: `flex.direction=vertical`, `flex.align=start`, `flex.justify=start`, `flex.gap=4`, `grid.gap=4`, `card.gap=4`, `section.gap=4`, `button.variant=secondary`, `input`/`textarea`/`select` `required=false`, `input`/`textarea` `input-type=text`. (`grid.columns` is required; `span` is an opt-in hint with no default.) See the populated `input` node in §11.5.
 
 ### 11.3 Property values (discriminated by `kind`)
 
@@ -686,17 +709,17 @@ XML:
 
 ```xml
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.list" type="list">
-  <layout direction="vertical" gap="4">
-    <row align="center" justify="between">
+  <flex direction="vertical" gap="4">
+    <flex direction="horizontal" align="center" justify="between">
       <heading level="1" text-key="contacts.title"/>
       <button label-key="common.create" variant="primary" action="contacts.create"/>
-    </row>
+    </flex>
     <input placeholder-key="contacts.search" bind:value="ui.search"/>
     <table data="contacts">
       <column field="name" label-key="contacts.name"/>
       <column field="email" label-key="contacts.email"/>
     </table>
-  </layout>
+  </flex>
 </view>
 ```
 
@@ -708,7 +731,7 @@ Compiles to (whitespace-insignificant; key order sorted by encoder):
   "id": "contacts.list",
   "type": "list",
   "root": {
-    "type": "layout",
+    "type": "flex",
     "properties": {
       "direction": { "kind": "enum", "value": "vertical" },
       "gap": { "kind": "integer", "value": 4 }
@@ -717,9 +740,10 @@ Compiles to (whitespace-insignificant; key order sorted by encoder):
     "events": {},
     "children": [
       {
-        "type": "row",
+        "type": "flex",
         "properties": {
           "align": { "kind": "enum", "value": "center" },
+          "direction": { "kind": "enum", "value": "horizontal" },
           "gap": { "kind": "integer", "value": 4 },
           "justify": { "kind": "enum", "value": "between" }
         },
@@ -810,7 +834,7 @@ The validator MUST reject documents with:
 4. Type mismatch (non-integer `gap`, non-boolean `required`, invalid enum value).
 5. Translatable conflicts (both `label` and `label-key`; neither when required).
 6. Binding conflicts (both `value` and `bind:value`; two-way target not a bare `ui.*`/`state.*` reference).
-7. Illegal children (text content, wrong child type, `column` outside `table`, `option` outside `select`, children under leaves, zero/multiple roots, empty `table`).
+7. Illegal children or placement (text content, wrong child type, `column` outside `table`, `option` outside `select`, `span` outside `grid`, `span` exceeding the parent's `columns`, children under leaves, zero/multiple roots, empty `table`).
 8. Malformed expressions (lexer/parser errors) in `expression`/`binding` properties.
 9. Malformed identifiers (bad action/translation/dataset/field/view-id shape).
 10. Version/namespace mismatch, oversized or over-deep documents, forbidden XML constructs (§5.3–5.4).
@@ -861,15 +885,15 @@ All errors MUST be structured with source location (file, line, column, element/
 
 ```xml
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.form" type="form">
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     <heading level="1" text-key="contacts.editTitle"/>
     <input bind:value="ui.name" placeholder-key="contacts.name" required="true"/>
     <input bind:value="ui.email" placeholder-key="contacts.email" input-type="email"/>
-    <row align="center" justify="end" gap="4">
+    <flex direction="horizontal" align="center" justify="end" gap="4">
       <button label-key="common.cancel" action="contacts.cancel"/>
       <button label-key="common.save" variant="primary" action="contacts.save" disabled="state.saving"/>
-    </row>
-  </layout>
+    </flex>
+  </flex>
 </view>
 ```
 
@@ -879,13 +903,13 @@ Exercises: translatable pairs, two-way `ui.*` bindings, enum/boolean literals, e
 
 ```xml
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.detail" type="detail">
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     <heading level="1" text-key="contacts.detailTitle"/>
     <text text="Fallback literal (prototype only)"/>
     <field field="name" label-key="contacts.name"/>
     <field field="email" label-key="contacts.email" visible="permissions.contacts.viewEmail"/>
     <button label-key="common.edit" action="contacts.edit" visible="permissions.contacts.edit"/>
-  </layout>
+  </flex>
 </view>
 ```
 
@@ -917,27 +941,27 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 ```xml
 <!-- INVALID: column outside table -->
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     <column field="name"/>
-  </layout>
+  </flex>
 </view>
 ```
 
 ```xml
 <!-- INVALID: two-way binding to business data -->
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     <input bind:value="data.contact.name"/>
-  </layout>
+  </flex>
 </view>
 ```
 
 ```xml
 <!-- INVALID: expression with call -->
 <view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
-  <layout direction="vertical" gap="4">
+  <flex direction="vertical" gap="4">
     <button label-key="common.save" action="contacts.save" disabled="isSaving()"/>
-  </layout>
+  </flex>
 </view>
 ```
 
@@ -957,7 +981,7 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 1. **Event params:** do events need `{action, params}` (e.g. row id, confirmed dialog result)? Proposal for later: `params: {name: expression}` map. v1 ships without params to keep the contract minimal.
 2. **Table interactivity:** row-click, sorting, pagination, selection model. Needs a data-provider/page protocol — deliberately excluded from v1 (datasets are opaque names).
 3. **Select options source:** inline `<option>` only in v1. Dataset-driven options (`<select data="...">`) deferred.
-4. **Kanban/list dedicated components:** deferred; v1 composes boards from layout primitives. If usage shows repeated boilerplate, promote to first-class components in v1.x.
+4. **Kanban/list dedicated components:** deferred; v1 composes boards from `flex`/`grid` primitives. If usage shows repeated boilerplate, promote to first-class components in v1.x.
 5. **Action allowlist:** should `Engine` accept an optional known-actions set for early typo detection, or stay purely shape-based? Leaning to optional allowlist in Phase 1 if it adds no global state.
 6. **Context/options plumbing:** brief asks whether `Parse/Validate/Compile` need `context.Context` or options (limits, strictness). Proposal: `Engine` holds limits as config at construction (`New(opts...)`); methods take no context in v1 (no I/O except `ParseFile`, no cancellation need). Revisit if streaming/remote refs ever appear.
 7. **Idempotent registration:** is re-registering an identical component definition an error or a no-op? Default proposal: error (surfaces double imports); revisit with evidence.
