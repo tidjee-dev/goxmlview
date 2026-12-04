@@ -1,2 +1,5 @@
 .vscode/
 1/
+bin/
+coverage.out
+coverage.html
