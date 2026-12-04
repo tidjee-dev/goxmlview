@@ -250,7 +250,7 @@ func TestValidateBadExpressionRoot(t *testing.T) {
 
 func TestValidateChainedComparison(t *testing.T) {
 	expectInvalid(t, "chained comparison",
-		viewWrap(`<button label-key="common.save" action="contacts.save" visible="a &lt; b &lt; c"/>`),
+		viewWrap(`<button label-key="common.save" action="contacts.save" visible="data.a &lt; data.b &lt; data.c"/>`),
 		"at most one comparison")
 }
 
@@ -258,6 +258,37 @@ func TestValidateAssignment(t *testing.T) {
 	expectInvalid(t, "assignment",
 		viewWrap(`<input value='data.contact.name = "x"'/>`),
 		"assignments are not supported")
+}
+
+func TestValidateParensImbalance(t *testing.T) {
+	// The real parser reports the exact shape; the stub only knew
+	// "unbalanced". This pins the upgrade.
+	expectInvalid(t, "missing paren",
+		viewWrap(`<button label-key="common.save" action="contacts.save" visible="((state.saving)"/>`),
+		"missing closing parenthesis")
+}
+
+func TestValidateBindNotBareRef(t *testing.T) {
+	// Parses fine (valid Or expression) but is not a writable reference.
+	expectInvalid(t, "compound two-way target",
+		viewWrap(`<flex direction="vertical" gap="4"><input bind:value="ui.search || ui.backup"/></flex>`),
+		"must target bare")
+}
+
+func TestValidateExpressionColumnReported(t *testing.T) {
+	doc, err := parser.ParseString(
+		viewWrap(`<button label-key="common.save" action="contacts.save" visible="state.ok &amp;&amp; foo.bar"/>`),
+		testConfig(), testRegistry())
+	if err != nil {
+		t.Fatalf("parse failed: %v", err)
+	}
+	errs := Validate(doc, testConfig(), testRegistry())
+	if len(errs) != 1 {
+		t.Fatalf("expected 1 error, got %v", errs)
+	}
+	if !strings.Contains(errs[0].Error(), "at column 13") {
+		t.Errorf("expected expression column in %q", errs[0].Error())
+	}
 }
 
 func TestValidateSpanExceeds(t *testing.T) {

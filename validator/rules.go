@@ -1,21 +1,21 @@
 package validator
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
+	"github.com/tidjee-dev/goxmlview/expression"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
 
 // This file holds the §12 rule implementations: property values,
-// translatable pairs, bindings, grid span, identifier patterns, and the
-// Phase 1 expression syntax stub (the full grammar arrives in Phase 2).
-
-var namespaces = map[string]bool{
-	"data": true, "ui": true, "user": true,
-	"permissions": true, "state": true, "env": true,
-}
+// translatable pairs, bindings, grid span, and identifier patterns.
+// Expression judgments (§8) go through the real expression parser — one
+// grammar, one definition — with validator-owned limits (length caps)
+// checked before parsing.
 
 // properties checks every attribute on n: presence (required and pair
 // rules), kind match, and value shape per kind.
@@ -252,254 +252,35 @@ func validViewID(s string) bool {
 }
 
 // validWritableRef reports whether ref is a bare ui.* / state.* reference:
-// the only legal two-way binding target (§9).
+// the only legal two-way binding target (§9). Judged by the real parser,
+// not a parallel regex, so the grammar has exactly one definition.
 func validWritableRef(ref string) bool {
-	var rest string
-	switch {
-	case strings.HasPrefix(ref, "ui."):
-		rest = ref[len("ui."):]
-	case strings.HasPrefix(ref, "state."):
-		rest = ref[len("state."):]
-	default:
+	e, err := expression.Parse(ref)
+	if err != nil {
 		return false
 	}
-	if rest == "" {
-		return false
-	}
-	for _, part := range strings.Split(rest, ".") {
-		if !isIdent(part) {
-			return false
-		}
-	}
-	return true
+	return e.Kind == expression.ExprRef && len(e.Path) > 0 &&
+		(e.Path[0] == "ui" || e.Path[0] == "state")
 }
 
-// isIdent reports [A-Za-z_][A-Za-z0-9_]*: expression path segments (§8.2).
-func isIdent(s string) bool {
-	if s == "" {
-		return false
-	}
-	c := s[0]
-	if c != '_' && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') {
-		return false
-	}
-	for i := 1; i < len(s); i++ {
-		c := s[i]
-		if c != '_' && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9') {
-			return false
-		}
-	}
-	return true
-}
-
-// --- Expression syntax stub (§8.4, Phase 1) ---
-//
-// The full grammar arrives in Phase 2. This stub enforces what a cheap
-// scan can prove: length cap, string-literal integrity, no indexing or
-// interpolation, balanced parens, no calls, no assignments, no
-// arithmetic, known namespaces, and non-associative comparisons. Every
-// §8.4 invalid example fails here; valid §8.4 examples pass.
+// checkExpression validates an expression property or one-way binding
+// with the real expression parser (Phase 2). The length cap stays here:
+// it is a validator-owned limit, not grammar. Parse errors surface with
+// the expression-offset appended, since attribute offsets are not tracked
+// (properties inherit their element's location, §1.4b).
 func (v *validator) checkExpression(src string, line, col int, element string) {
-	at := func(format string, args ...any) {
-		v.at(line, col, element, format, args...)
-	}
 	if len(src) > v.cfg.MaxExpressionLength {
-		at("expression exceeds %d characters", v.cfg.MaxExpressionLength)
+		v.at(line, col, element, "expression exceeds %d characters", v.cfg.MaxExpressionLength)
 		return
 	}
-	cleaned, ok := stripStrings(src)
-	if !ok {
-		at("unterminated string in expression")
+	_, err := expression.Parse(src)
+	if err == nil {
 		return
 	}
-	for _, c := range cleaned {
-		if c == '[' || c == ']' || c == '`' || c == '$' {
-			at("unsupported expression syntax")
-			return
-		}
-		// '+' '*' '/' '%' have no meaning in v1 (no arithmetic).
-		// '-' is allowed: it can open a negative NumberLit ("-5").
-		if c == '+' || c == '*' || c == '/' || c == '%' {
-			at("unsupported operator in expression")
-			return
-		}
+	var perr *core.Error
+	if errors.As(err, &perr) && perr.Column > 0 {
+		v.at(line, col, element, "invalid expression: %s (at column %d)", perr.Msg, perr.Column)
+	} else {
+		v.at(line, col, element, "invalid expression: %v", err)
 	}
-	depth := 0
-	for _, c := range cleaned {
-		switch c {
-		case '(':
-			depth++
-		case ')':
-			depth--
-			if depth < 0 {
-				at("unbalanced parentheses in expression")
-				return
-			}
-		}
-	}
-	if depth != 0 {
-		at("unbalanced parentheses in expression")
-		return
-	}
-	if hasCall(cleaned) {
-		at("function calls are not supported in expressions")
-		return
-	}
-	if hasLoneEquals(cleaned) {
-		at("assignments are not supported in expressions")
-		return
-	}
-	for _, seg := range splitLogic(cleaned) {
-		if n := countComparisons(seg); n > 1 {
-			at("at most one comparison per chain; combine with &&")
-			return
-		}
-	}
-	for _, tok := range splitTokens(cleaned) {
-		dot := strings.IndexByte(tok, '.')
-		if dot < 0 {
-			continue
-		}
-		head := tok[:dot]
-		if head == "" {
-			at("malformed expression")
-			return
-		}
-		if head[0] >= '0' && head[0] <= '9' {
-			continue // numeric literal like 3.5
-		}
-		if isIdent(head) && !namespaces[head] {
-			at("unknown namespace %q in expression", head)
-			return
-		}
-		// Non-identifier heads belong to the full grammar in Phase 2.
-	}
-}
-
-// stripStrings blanks string literal contents (escapes honored),
-// returning the skeleton. False means unterminated.
-func stripStrings(src string) (string, bool) {
-	var b strings.Builder
-	i := 0
-	for i < len(src) {
-		c := src[i]
-		if c != '"' && c != '\'' {
-			b.WriteByte(c)
-			i++
-			continue
-		}
-		quote := c
-		i++
-		for i < len(src) && src[i] != quote {
-			if src[i] == '\\' {
-				i++
-			}
-			i++
-		}
-		if i >= len(src) {
-			return "", false
-		}
-		i++ // closing quote
-		b.WriteString(`""`)
-	}
-	return b.String(), true
-}
-
-// hasCall reports identifier-immediately-before-'(', allowing space:
-// f( and f ( both call.
-func hasCall(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] != '(' {
-			continue
-		}
-		j := i - 1
-		for j >= 0 && (s[j] == ' ' || s[j] == '\t') {
-			j--
-		}
-		if j >= 0 && isIdentChar(s[j]) {
-			return true
-		}
-	}
-	return false
-}
-
-func isIdentChar(c byte) bool {
-	return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
-}
-
-// hasLoneEquals reports '=' outside ==, !=, <=, >=.
-func hasLoneEquals(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] != '=' {
-			continue
-		}
-		prev, next := byte(0), byte(0)
-		if i > 0 {
-			prev = s[i-1]
-		}
-		if i+1 < len(s) {
-			next = s[i+1]
-		}
-		if next == '=' || prev == '=' || prev == '!' || prev == '<' || prev == '>' {
-			continue
-		}
-		return true
-	}
-	return false
-}
-
-// splitLogic cuts on && and || at depth 0. Chained comparisons are
-// per-segment; boolean glue may join segments freely.
-func splitLogic(s string) []string {
-	var segs []string
-	depth, start := 0, 0
-	flush := func(end int) { segs = append(segs, s[start:end]) }
-	for i := 0; i < len(s); i++ {
-		switch s[i] {
-		case '(':
-			depth++
-		case ')':
-			depth--
-		case '&', '|':
-			if depth == 0 && i+1 < len(s) && s[i+1] == s[i] {
-				flush(i)
-				i++
-				start = i + 1
-			}
-		}
-	}
-	flush(len(s))
-	return segs
-}
-
-// countComparisons counts ==, !=, <=, >=, <, > left to right.
-func countComparisons(s string) int {
-	n := 0
-	for i := 0; i < len(s); i++ {
-		two := ""
-		if i+1 < len(s) {
-			two = s[i : i+2]
-		}
-		switch two {
-		case "==", "!=", "<=", ">=":
-			n++
-			i++
-		default:
-			if s[i] == '<' || s[i] == '>' {
-				n++
-			}
-		}
-	}
-	return n
-}
-
-// splitTokens cuts on expression punctuation for namespace sniffing.
-func splitTokens(s string) []string {
-	return strings.FieldsFunc(s, func(r rune) bool {
-		switch r {
-		case ' ', '\t', '\n', '(', ')', '!', '&', '|', '=', '<', '>', '-', '+', '*', '/', ',', ';':
-			return true
-		}
-		return false
-	})
 }
