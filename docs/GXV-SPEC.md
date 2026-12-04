@@ -94,7 +94,7 @@ Established decisions (not revisited without a concrete technical problem):
 | Business logic          | Go application-managed                                                           |
 | Localization            | Translation provider contract; keys preserved to frontend                        |
 | Expressions             | Dedicated safe expression language                                               |
-| XML namespace           | `https://github.com/tidjee-dev/goxmlview`                                                   |
+| XML namespace           | `https://github.com/tidjee-dev/goxmlview`                                        |
 | XML schema version      | `1`                                                                              |
 | Runtime schema version  | `1`                                                                              |
 
@@ -133,13 +133,13 @@ Rules:
 
 `type` is descriptive metadata for the application and frontend (e.g. to pick a page template, breadcrumb, or default action set). In v1 it imposes **no additional structural constraints** beyond §3.1 and component validation. Rationale: enforcing different grammars per view type would multiply the validator and test matrix for little v1 value; conventions are documented in examples instead.
 
-| Type      | Intended use                                                                                        |
-| --------- | --------------------------------------------------------------------------------------------------- |
-| `generic` | Free-form layouts, forms, dashboards                                                                |
-| `list`    | Tabular/collection overview (typically contains a `table`)                                          |
-| `form`    | Create/edit form (typically inputs + save action)                                                   |
-| `detail`  | Read-focused single-record view (typically `field` components)                                      |
-| `kanban`  | Card-board view; in v1 composed from `layout`/`row`/`column`/`card` (no dedicated kanban component) |
+| Type      | Intended use                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `generic` | Free-form layouts, forms, dashboards                                                                 |
+| `list`    | Tabular/collection overview (typically contains a `table`)                                           |
+| `form`    | Create/edit form (typically inputs + save action)                                                    |
+| `detail`  | Read-focused single-record view (typically `field` components)                                       |
+| `kanban`  | Card-board view; in v1 composed from `layout`/`row`/`card`/`section` (no dedicated kanban component) |
 
 Future versions MAY add per-type structural rules, but that would be a minor-version addition with explicit migration notes, never a silent change.
 
@@ -172,14 +172,16 @@ Core rule (normative): **the property definition determines the interpretation; 
 
 ### 4.2 Identifier patterns (normative)
 
-| Identifier              | Pattern                                          | Example                 |
-| ----------------------- | ------------------------------------------------ | ----------------------- |
-| View `id`               | `^[A-Za-z0-9_.-]{1,128}$`                        | `contacts.list`         |
-| Action name             | `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`, max 128 | `contacts.save`         |
-| Translation key         | `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`, max 256 | `common.save`           |
-| Dataset name            | `^[a-z][a-z0-9_]*$`, max 64                      | `contacts`              |
-| Field path              | `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`, max 128 | `email`, `address.city` |
-| Expression path segment | `^[A-Za-z_][A-Za-z0-9_]*$`                       | `contact`, `name`       |
+| Identifier              | Pattern                                                | Example                                   |
+| ----------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| View `id`               | `^[A-Za-z0-9_.-]{1,128}$`                              | `contacts.list`                           |
+| Action name             | `^[a-z][A-Za-z0-9_]*(\.[a-z][A-Za-z0-9_]*)+$`, max 128 | `contacts.save`, `contacts.searchChanged` |
+| Translation key         | `^[a-z][A-Za-z0-9_]*(\.[a-z][A-Za-z0-9_]*)+$`, max 256 | `common.save`, `contacts.editTitle`       |
+| Dataset name            | `^[a-z][A-Za-z0-9_]*$`, max 64                         | `contacts`                                |
+| Field path              | `^[a-z][A-Za-z0-9_]*(\.[a-z][A-Za-z0-9_]*)*$`, max 128 | `email`, `address.city`, `firstName`      |
+| Expression path segment | `^[A-Za-z_][A-Za-z0-9_]*$`                             | `contact`, `name`                         |
+
+`action`, translation-key, dataset, and field segments start with a lowercase letter and continue with letters (either case), digits, or `_`. This permits the camelCase used by existing translation systems (`contacts.searchChanged`, `contacts.editTitle`) while a leading uppercase (`Contacts.save`) stays rejected, so miscapitalized prefixes fail loudly instead of silently forking an action namespace.
 
 `action` and translation keys REQUIRE at least one dot (namespace-style). This is intentional: it prevents collisions between generic words (`save`) and app actions (`contacts.save`) and makes missing-prefix bugs visible at validation time.
 
@@ -222,6 +224,7 @@ Character data that is not whitespace inside any element is a validation error, 
 - Only the exact prefix `bind:` is recognized. Any other prefix (`foo:value`, `on:click`) is rejected as an unknown attribute.
 - `bind:` is allowed ONLY on properties whose definition declares `binding` interpretation (§9). Using it elsewhere is a validation error.
 - `bind:value="..."` and `value="..."` on the same element are mutually exclusive.
+- Wire-form duality: without an `xmlns:bind` declaration Go's `encoding/xml` reports `Attr.Name.Space == "bind"`; with `xmlns:bind="https://github.com/tidjee-dev/goxmlview/bind"` declared it reports the resolved URI. The parser MUST accept both and decode them to the same AST binding (Phase 1 test, §18 item 4).
 
 ### 5.3 Size and depth limits (normative)
 
@@ -262,14 +265,15 @@ Notation: `Req` = required. `T` = translatable pair (literal XOR `-key`).
 
 ### 6.1 Layout
 
-#### `layout` (category: layout; allowed children: any except `view`, `column` outside `table` context)
+#### `layout` (category: layout; allowed children: any except `view`, `column`, `option`)
 
-| Prop        | Type                        | Req | Default    | Notes              |
-| ----------- | --------------------------- | --- | ---------- | ------------------ |
-| `direction` | enum `vertical\|horizontal` | no  | `vertical` | Main axis          |
-| `gap`       | integer 0–12                | no  | `4`        | Spacing scale step |
+| Prop        | Type                        | Req | Default    | Notes                 |
+| ----------- | --------------------------- | --- | ---------- | --------------------- |
+| `direction` | enum `vertical\|horizontal` | no  | `vertical` | Main axis             |
+| `gap`       | integer 0–12                | no  | `4`        | Spacing scale step    |
+| `visible`   | expression                  | no  | —          | Conditional rendering |
 
-#### `row` (category: layout; allowed children: any except `view`, `column`)
+#### `row` (category: layout; allowed children: any except `view`, `column`, `option`)
 
 | Prop      | Type                                       | Req | Default | Notes                  |
 | --------- | ------------------------------------------ | --- | ------- | ---------------------- |
@@ -278,11 +282,7 @@ Notation: `Req` = required. `T` = translatable pair (literal XOR `-key`).
 | `gap`     | integer 0–12                               | no  | `4`     |                        |
 | `visible` | expression                                 | no  | —       | Conditional rendering  |
 
-#### `column` (layout; allowed children: any except `view`, `column`)
-
-Same properties as `row`. `column` stacks children vertically; `row` arranges horizontally. (Both accept `visible`.)
-
-#### `card` (layout; allowed children: any except `view`, `column`)
+#### `card` (layout; allowed children: any except `view`, `column`, `option`)
 
 | Prop                  | Type         | Req | Default | Notes                                |
 | --------------------- | ------------ | --- | ------- | ------------------------------------ |
@@ -290,13 +290,17 @@ Same properties as `row`. `column` stacks children vertically; `row` arranges ho
 | `gap`                 | integer 0–12 | no  | `4`     |                                      |
 | `visible`             | expression   | no  | —       |                                      |
 
-#### `section` (layout; allowed children: any except `view`, `column`)
+#### `section` (layout; allowed children: any except `view`, `column`, `option`)
 
 Same shape as `card` (semantic grouping; visual treatment is the adapter's choice).
 
-#### `divider` (layout; leaf, no children)
+#### `divider` (layout; leaf)
 
-No properties. Visual separator.
+| Prop      | Type       | Req | Default | Notes                 |
+| --------- | ---------- | --- | ------- | --------------------- |
+| `visible` | expression | no  | —       | Conditional rendering |
+
+Visual separator; no other properties.
 
 ### 6.2 Content
 
@@ -403,15 +407,17 @@ Rationale (mentor note): `<table data="contacts">` looks like it breaks the "ful
 
 ### 6.5 Children rules summary
 
-| Component                                    | Allowed children                                                                                            |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `view`                                       | Exactly one root component                                                                                  |
-| `layout`, `row`, `column`, `card`, `section` | Any component except `view` and (`column` data-variant); `option` only inside `select`                      |
-| `select`                                     | `option` only (zero or more)                                                                                |
-| `table`                                      | `column` only (one or more)                                                                                 |
-| Leaf (no children)                           | `divider`, `heading`, `text`, `button`, `input`, `textarea`, `option`, `checkbox`, `column` (data), `field` |
+There is exactly one `column` component (the data column in §6.4). It is valid only as a direct child of `table`. There is no layout `column`: vertical stacking is `layout direction="vertical"`.
 
-Violations (e.g. `<column>` outside `<table>`, `<option>` outside `<select>`, children under `button`) are validation errors.
+| Component                          | Allowed children                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `view`                             | Exactly one root component                                                                           |
+| `layout`, `row`, `card`, `section` | Any component except `view`, `column`, `option`                                                      |
+| `select`                           | `option` only (zero or more)                                                                         |
+| `table`                            | `column` only (one or more)                                                                          |
+| Leaf (no children)                 | `divider`, `heading`, `text`, `button`, `input`, `textarea`, `option`, `checkbox`, `column`, `field` |
+
+Violations (e.g. `<column>` outside `<table>`, `<option>` outside `<select>`, children under `button` or any other leaf) are validation errors.
 
 ---
 
@@ -470,8 +476,8 @@ Security rule: `permissions.*` and any server-provided snapshot MUST be treated 
 Expr       ::= OrExpr ;
 OrExpr     ::= AndExpr ( "||" AndExpr )* ;
 AndExpr    ::= EqualityExpr ( "&&" EqualityExpr )* ;
-EqualityExpr ::= RelationalExpr ( ("==" | "!=") RelationalExpr )* ;
-RelationalExpr ::= UnaryExpr ( (">" | ">=" | "<" | "<=") UnaryExpr )* ;
+EqualityExpr ::= RelationalExpr ( ("==" | "!=") RelationalExpr )? ;
+RelationalExpr ::= UnaryExpr ( (">" | ">=" | "<" | "<=") UnaryExpr )? ;
 UnaryExpr  ::= "!" UnaryExpr | Primary ;
 Primary    ::= Literal | Reference | "(" Expr ")" ;
 Literal    ::= StringLit | NumberLit | BooleanLit | NullLit ;
@@ -487,6 +493,7 @@ Ident      ::= [A-Za-z_] [A-Za-z0-9_]* ;
 Notes:
 
 - Whitespace is insignificant between tokens.
+- Comparison operators are non-associative: at most one comparison per chain, so `a < b < c` and `a == b == c` are parse errors (chained comparisons almost always signal a bug). Combine comparisons explicitly, e.g. `(a < b) && (b < c)`. `&&` / `||` remain associative chains.
 - `length` (e.g. `data.contacts.length`) is syntactically an ordinary path segment, not a builtin. Whether it is meaningful is decided by the data the application provides, not by the language. No other "magic" members exist.
 - Property access is restricted to the six namespaces; anything else (`foo.bar`, bare `bar`) is a parse/validation error.
 
@@ -498,8 +505,27 @@ Comparison semantics (for evaluator + adapter implementers):
 
 - `==` / `!=`: strict value equality across string/number/boolean/null. Different types are unequal (no coercion). `null == null` is true.
 - `>` `>=` `<` `<=`: defined for numbers and for strings (lexicographic, byte-wise). Mixed types and null comparisons evaluate to `false` (never an exception — expressions must be total so a missing field cannot crash rendering).
-- `!`: logical negation; applied to booleans. Non-boolean operands: `!null` is true; all other non-boolean uses are a validation-time type warning only if statically known, otherwise evaluate per adapter truthiness documented in the adapter guide (v1 rule: only boolean/not-null contexts are idiomatic; adapters MUST document their coercion, and Go-side validation MUST NOT reject type-ambiguous expressions that are syntactically valid).
-- `&&` / `||`: short-circuiting, boolean context.
+- `!`: boolean negation of truthiness (below). Always produces a boolean. Go-side validation MUST NOT reject type-ambiguous expressions that are syntactically valid.
+- `&&` / `||`: left-associative, short-circuiting. Operands are judged by truthiness; the result is always a boolean.
+
+Truthiness (normative, implemented identically by the Go evaluator and every adapter):
+
+- Falsy: `false`, `null`, `0` (including `0.0`), `""`. A reference that resolves to a missing field yields `null`, hence falsy — never an error.
+- Truthy: everything else (`true`, non-zero numbers, non-empty strings).
+
+Conformance fixtures (adapters MUST reproduce exactly):
+
+| Expression                                                                      | Result  |
+| ------------------------------------------------------------------------------- | ------- |
+| `!true`                                                                         | `false` |
+| `!false`                                                                        | `true`  |
+| `!null`                                                                         | `true`  |
+| `!0`                                                                            | `true`  |
+| `!1`                                                                            | `false` |
+| `!""`                                                                           | `true`  |
+| `!"x"`                                                                          | `false` |
+| `!0 && !""`                                                                     | `true`  |
+| `state.saving \|\| !permissions.contacts.edit` with `saving=false`, `edit=true` | `false` |
 
 Deliberately absent: arithmetic (`+ - * /`), function calls, indexing (`[]`), assignment, ternary, string interpolation. Any of these in source is a parse error.
 
@@ -522,6 +548,7 @@ foo.bar               # unknown namespace
 save()                # function calls forbidden
 data.contact.name = "x"  # assignment forbidden
 data.items[0]         # indexing forbidden (v1)
+a < b < c             # chained comparisons forbidden (non-associative)
 `template ${x}`       # interpolation forbidden
 __proto__.x           # lexically invalid (also semantically out of scope)
 ```
@@ -619,6 +646,8 @@ The compiler produces a TYPED runtime representation (Go structs), serialized wi
 
 Determinism: sibling order preserved; map key order in JSON output follows `encoding/json` (sorted keys) — byte-identical output for identical input. No timestamps, no random IDs.
 
+Defaults are materialized: the compiler MUST emit every property that has a spec default (§6) even when the source omits it, so adapters never apply defaults themselves and golden tests compare fully populated nodes. Materialized defaults in v1: `layout.direction=vertical`, `layout.gap=4`, `row.align=start`, `row.justify=start`, `row.gap=4`, `card.gap=4`, `section.gap=4`, `button.variant=secondary`, `input`/`textarea`/`select` `required=false`, `input`/`textarea` `input-type=text`. See the populated `input` node in §11.5.
+
 ### 11.3 Property values (discriminated by `kind`)
 
 | `kind`        | Shape                                           | Produced from                                                                             |
@@ -690,7 +719,7 @@ Compiles to (whitespace-insignificant; key order sorted by encoder):
       {
         "type": "row",
         "properties": {
-          "align": { "kind": "enum", "value": "start" },
+          "align": { "kind": "enum", "value": "center" },
           "gap": { "kind": "integer", "value": 4 },
           "justify": { "kind": "enum", "value": "between" }
         },
@@ -722,7 +751,9 @@ Compiles to (whitespace-insignificant; key order sorted by encoder):
       {
         "type": "input",
         "properties": {
-          "placeholder": { "kind": "translation", "key": "contacts.search" }
+          "input-type": { "kind": "enum", "value": "text" },
+          "placeholder": { "kind": "translation", "key": "contacts.search" },
+          "required": { "kind": "boolean", "value": false }
         },
         "bindings": {
           "value": { "ref": "ui.search", "mode": "twoWay" }
@@ -933,7 +964,7 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 8. **Formatting/i18n:** number/date formatting, pluralization, message params — needs adapter + provider design; out of v1.
 9. **Form validation language:** required/min/max/pattern rules — out of v1 (`required` boolean only).
 10. **View composition:** `<include>`/fragments/layout slots — out of v1; copy-paste tolerated until a concrete reuse pain appears.
-11. **Frontend coercion details:** exact truthiness/comparison behavior for missing fields in adapters — Go spec defines totality (§8.3); each adapter MUST document its coercion table and add conformance fixtures.
+11. **Expression conformance fixtures:** truthiness and totality are fixed in §8.3; adapters MUST run the fixture table plus missing-field cases and add results to their guide. No per-adapter coercion tables.
 
 ---
 
@@ -946,7 +977,7 @@ Proposed increments (each with tests + `gofmt`/`go vet`/`go test`):
 1. **Module + errors + config:** `go.mod` (module `github.com/tidjee-dev/goxmlview`), `config.go` (limits: max size, depth, attrs, expr length), `errors.go` (structured error with file/line/column/element/attribute path). Acceptance: error formatting golden test.
 2. **Definition (AST) types:** `definition/` — `Document`, `View`, `Node`, `Property`, `Expression` (source-only stub), `Binding`, `Event` (typed, with locations). No logic. Acceptance: compile + construction unit test.
 3. **Registry:** `registry/` — `ComponentDefinition`, `PropertyDefinition` (with interpretation kinds from §4.1), built-in core catalog (§6) as data, `Register` with duplicate detection + concurrency test. Acceptance: duplicate-registration error test, concurrent-register/lookup race test.
-4. **Parser:** `parser/` — `encoding/xml`-only decoder enforcing §3/§5 (namespace, single root, limits, no DOCTYPE/entities/PIs, whitespace-only text, `bind:` handling as raw attributes). Produces AST with locations. Acceptance: valid fixtures (list/form/detail) + invalid fixtures (§16.3) + fuzz seed corpus.
+4. **Parser:** `parser/` — `encoding/xml`-only decoder enforcing §3/§5 (namespace, single root, limits, no DOCTYPE/entities/PIs, whitespace-only text, `bind:` handling as raw attributes). Produces AST with locations. Acceptance: valid fixtures (list/form/detail) + invalid fixtures (§16.3) + fuzz seed corpus + `bind:` dual-acceptance test (same document with and without the `xmlns:bind` declaration decodes to identical AST bindings).
 5. **Validator:** `validator/` — checklist §12 against registry + expression _syntax_ check (full evaluator deferred to Phase 2; syntax stub validates namespace roots + balanced grammar via shared grammar doc). Acceptance: table-driven tests per rule; each invalid example maps to one test.
 6. **Engine façade:** `engine.go` — `New(opts...)`, `Parse/ParseBytes/ParseString/ParseFile`, `Validate`, `RegisterComponent` delegating to registry/parser/validator. `Compile` stub returns "not implemented" error (compiler is Phase 3). Acceptance: end-to-end Parse→Validate test using the brief's target DX.
 7. **Docs sync:** README skeleton + this spec link + `testdata/` valid/invalid XML fixtures checked in.
