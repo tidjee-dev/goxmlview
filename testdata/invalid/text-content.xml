@@ -1,0 +1,4 @@
+<!-- INVALID: text content instead of attributes -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <text>Hello</text>
+</view>

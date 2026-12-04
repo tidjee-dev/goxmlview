@@ -1,0 +1,13 @@
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.list" type="list">
+  <flex direction="vertical" gap="4">
+    <flex direction="horizontal" align="center" justify="between">
+      <heading level="1" text-key="contacts.title"/>
+      <button label-key="common.create" variant="primary" action="contacts.create"/>
+    </flex>
+    <input placeholder-key="contacts.search" bind:value="ui.search"/>
+    <table data="contacts">
+      <column field="name" label-key="contacts.name"/>
+      <column field="email" label-key="contacts.email"/>
+    </table>
+  </flex>
+</view>

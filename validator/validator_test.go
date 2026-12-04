@@ -1,6 +1,8 @@
 package validator
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -98,9 +100,72 @@ func TestValidateValidListView(t *testing.T) {
 		`</table></flex></view>`)
 }
 
-// TestValidateSpecInvalidFixtures maps every §16.3 invalid example to the
-// rule that fires. Namespace, text, and DOCTYPE die in the parser — those
-// three assert pipeline rejection, not a validator rule.
+// TestValidateInvalidFixtures walks testdata/invalid: every §16.3 fixture
+// must be rejected somewhere in the pipeline. Namespace, text content,
+// and DOCTYPE die in the parser; the rest die here. The map pins which
+// rule fires per file — and the count check forces it to stay in sync
+// when fixtures are added: an unmapped file fails the test on purpose,
+// so coverage grows without touching test code (fuzz seed corpus next).
+func TestValidateInvalidFixtures(t *testing.T) {
+	expected := map[string]string{
+		"wrong-namespace.xml":      "GXV",
+		"text-content.xml":         "mixed text",
+		"both-label-and-key.xml":   "mutually exclusive",
+		"column-outside-table.xml": "may not appear",
+		"two-way-to-data.xml":      "two-way",
+		"expr-call.xml":            "function calls",
+		"doctype.xml":              "DOCTYPE",
+	}
+	entries, err := os.ReadDir("../testdata/invalid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var files []string
+	for _, e := range entries {
+		if strings.HasSuffix(e.Name(), ".xml") {
+			files = append(files, e.Name())
+		}
+	}
+	if len(files) != len(expected) {
+		t.Fatalf("fixture count %d != mapped %d: map every new fixture", len(files), len(expected))
+	}
+	for _, name := range files {
+		substr, ok := expected[name]
+		if !ok {
+			t.Fatalf("unmapped fixture %q: add its rule to the map", name)
+		}
+		t.Run(name, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join("../testdata/invalid", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			doc, err := parser.ParseString(string(data), testConfig(), testRegistry())
+			if err != nil {
+				if !strings.Contains(err.Error(), substr) {
+					t.Fatalf("parse error %q does not contain %q", err.Error(), substr)
+				}
+				return
+			}
+			errs := Validate(doc, testConfig(), testRegistry())
+			if len(errs) == 0 {
+				t.Fatalf("fixture %q accepted, want error containing %q", name, substr)
+			}
+			for _, e := range errs {
+				if strings.Contains(e.Error(), substr) {
+					return
+				}
+			}
+			t.Errorf("no error contains %q, got:", substr)
+			for _, e := range errs {
+				t.Errorf("  %v", e)
+			}
+		})
+	}
+}
+
+// TestValidateSpecInvalidFixtures keeps the inline rule-level cases: the
+// fixtures above prove pipeline rejection, these pin exact validator
+// messages against hand-written minimal docs.
 func TestValidateSpecInvalidFixtures(t *testing.T) {
 	tests := []struct{ name, doc, substr string }{
 		{"both literal and key",

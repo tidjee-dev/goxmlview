@@ -196,6 +196,33 @@ func TestParseCommentIgnored(t *testing.T) {
 	mustParse(t, s)
 }
 
+// TestParseValidFixtures parses every file in testdata/valid. Adding a
+// fixture extends coverage without touching test code — the corpus is
+// the seed for Phase 2 fuzzing.
+func TestParseValidFixtures(t *testing.T) {
+	entries, err := os.ReadDir("../testdata/valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) == 0 {
+		t.Fatal("no valid fixtures")
+	}
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".xml") {
+			continue
+		}
+		t.Run(e.Name(), func(t *testing.T) {
+			doc, err := ParseFile(filepath.Join("../testdata/valid", e.Name()), testConfig(), nil)
+			if err != nil {
+				t.Fatalf("valid fixture rejected: %v", err)
+			}
+			if doc.View.Root.Component == "" {
+				t.Error("empty root")
+			}
+		})
+	}
+}
+
 // fullDoc exercises every AST slot: translatable pairs, enums, booleans,
 // one-way... (two-way here), dataset refs, field refs, expressions.
 func fullDoc() string {

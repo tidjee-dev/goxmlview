@@ -1,0 +1,6 @@
+<!-- INVALID: two-way binding to business data -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <flex direction="vertical" gap="4">
+    <input bind:value="data.contact.name"/>
+  </flex>
+</view>

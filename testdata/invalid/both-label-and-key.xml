@@ -1,0 +1,4 @@
+<!-- INVALID: both literal and key -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <button label="Save" label-key="common.save" action="contacts.save"/>
+</view>

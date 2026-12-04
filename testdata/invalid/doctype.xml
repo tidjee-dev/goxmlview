@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE view [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]>
+<!-- INVALID: DOCTYPE must be rejected -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <text text="hi"/>
+</view>

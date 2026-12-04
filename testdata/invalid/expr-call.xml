@@ -1,0 +1,6 @@
+<!-- INVALID: expression with call -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <flex direction="vertical" gap="4">
+    <button label-key="common.save" action="contacts.save" disabled="isSaving()"/>
+  </flex>
+</view>

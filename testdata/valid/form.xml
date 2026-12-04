@@ -1,0 +1,11 @@
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.form" type="form">
+  <flex direction="vertical" gap="4">
+    <heading level="1" text-key="contacts.editTitle"/>
+    <input bind:value="ui.name" placeholder-key="contacts.name" required="true"/>
+    <input bind:value="ui.email" placeholder-key="contacts.email" input-type="email"/>
+    <flex direction="horizontal" align="center" justify="end" gap="4">
+      <button label-key="common.cancel" action="contacts.cancel"/>
+      <button label-key="common.save" variant="primary" action="contacts.save" disabled="state.saving"/>
+    </flex>
+  </flex>
+</view>

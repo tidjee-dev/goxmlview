@@ -1,0 +1,9 @@
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.detail" type="detail">
+  <flex direction="vertical" gap="4">
+    <heading level="1" text-key="contacts.detailTitle"/>
+    <text text="Fallback literal (prototype only)"/>
+    <field field="name" label-key="contacts.name"/>
+    <field field="email" label-key="contacts.email" visible="permissions.contacts.viewEmail"/>
+    <button label-key="common.edit" action="contacts.edit" visible="permissions.contacts.edit"/>
+  </flex>
+</view>

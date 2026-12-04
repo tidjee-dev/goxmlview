@@ -1,0 +1,6 @@
+<!-- INVALID: column outside table -->
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
+  <flex direction="vertical" gap="4">
+    <column field="name"/>
+  </flex>
+</view>

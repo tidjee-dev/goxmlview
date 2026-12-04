@@ -1,0 +1,4 @@
+<!-- INVALID: wrong namespace -->
+<view xmlns="http://example.com/other" version="1" id="x.y" type="generic">
+  <text text="hi"/>
+</view>
