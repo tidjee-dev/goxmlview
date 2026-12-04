@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
@@ -23,9 +23,9 @@ import (
 // built-ins. The result is a typed slice — callers need Element/Line
 // access for reporting, which []error would bury behind unwrapping.
 // A nil result means valid.
-func Validate(doc definition.Document, cfg goxmlview.Config, reg *registry.Registry) []*goxmlview.Error {
+func Validate(doc definition.Document, cfg core.Config, reg *registry.Registry) []*core.Error {
 	if err := cfg.Validate(); err != nil {
-		return []*goxmlview.Error{{Msg: fmt.Sprintf("invalid config: %v", err)}}
+		return []*core.Error{{Msg: fmt.Sprintf("invalid config: %v", err)}}
 	}
 	if reg == nil {
 		reg = registry.Default()
@@ -36,15 +36,15 @@ func Validate(doc definition.Document, cfg goxmlview.Config, reg *registry.Regis
 }
 
 type validator struct {
-	cfg  goxmlview.Config
+	cfg  core.Config
 	reg  *registry.Registry
-	errs []*goxmlview.Error
+	errs []*core.Error
 }
 
 // at records a diagnostic. Locations come from the AST node at hand;
 // hand-built nodes with zero locations still format (fields omit).
 func (v *validator) at(line, col int, element, format string, args ...any) {
-	v.errs = append(v.errs, &goxmlview.Error{
+	v.errs = append(v.errs, &core.Error{
 		Line:    line,
 		Column:  col,
 		Element: element,

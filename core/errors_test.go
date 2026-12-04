@@ -1,4 +1,4 @@
-package goxmlview
+package core
 
 import (
 	"errors"

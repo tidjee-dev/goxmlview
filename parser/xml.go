@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
@@ -43,9 +43,9 @@ func position(data []byte, off int64) (line, col int) {
 }
 
 // errAt builds a located diagnostic for a structural rejection.
-func errAt(data []byte, off int64, element, format string, args ...any) *goxmlview.Error {
+func errAt(data []byte, off int64, element, format string, args ...any) *core.Error {
 	line, col := position(data, off)
-	return &goxmlview.Error{
+	return &core.Error{
 		Element: element,
 		Line:    line,
 		Column:  col,
@@ -63,7 +63,7 @@ type oneWayBind struct {
 
 // parseDocument runs the token loop, building the View shell plus the
 // full node tree. reg is never nil here (entry points resolve it).
-func parseDocument(data []byte, cfg goxmlview.Config, reg *registry.Registry) (definition.Document, error) {
+func parseDocument(data []byte, cfg core.Config, reg *registry.Registry) (definition.Document, error) {
 	var doc definition.Document
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	// Strict is the default and stays on: mismatched tags and undefined
@@ -175,13 +175,13 @@ func parseDocument(data []byte, cfg goxmlview.Config, reg *registry.Registry) (d
 	}
 
 	if !seenView {
-		return doc, &goxmlview.Error{Msg: "empty document: expected a GXV <view> root"}
+		return doc, &core.Error{Msg: "empty document: expected a GXV <view> root"}
 	}
 	if len(stack) != 0 {
-		return doc, &goxmlview.Error{Element: stack[len(stack)-1], Msg: "unexpected end of document"}
+		return doc, &core.Error{Element: stack[len(stack)-1], Msg: "unexpected end of document"}
 	}
 	if !rootSeen {
-		return doc, &goxmlview.Error{Element: "view", Msg: "view must contain exactly one root component"}
+		return doc, &core.Error{Element: "view", Msg: "view must contain exactly one root component"}
 	}
 	return doc, nil
 }

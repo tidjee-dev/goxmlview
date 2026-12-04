@@ -8,15 +8,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
 
 const testNS = "https://github.com/tidjee-dev/goxmlview"
 
-func testConfig() goxmlview.Config {
-	return goxmlview.DefaultConfig()
+func testConfig() core.Config {
+	return core.DefaultConfig()
 }
 
 func validDoc() string {
@@ -32,7 +32,7 @@ func mustParse(t *testing.T, s string) {
 	}
 }
 
-func mustFail(t *testing.T, s string, cfg goxmlview.Config, substr string) *goxmlview.Error {
+func mustFail(t *testing.T, s string, cfg core.Config, substr string) *core.Error {
 	t.Helper()
 	_, err := ParseString(s, cfg, nil)
 	if err == nil {
@@ -41,9 +41,9 @@ func mustFail(t *testing.T, s string, cfg goxmlview.Config, substr string) *goxm
 	if !strings.Contains(err.Error(), substr) {
 		t.Fatalf("error %q does not contain %q", err.Error(), substr)
 	}
-	var target *goxmlview.Error
+	var target *core.Error
 	if !errors.As(err, &target) {
-		t.Fatalf("error is %T, want *goxmlview.Error", err)
+		t.Fatalf("error is %T, want *core.Error", err)
 	}
 	return target
 }
@@ -165,7 +165,7 @@ func TestParseFileMissing(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
-	var target *goxmlview.Error
+	var target *core.Error
 	if !errors.As(err, &target) {
 		t.Fatalf("error is %T", err)
 	}
@@ -182,7 +182,7 @@ func TestParseFileStampsName(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error, got nil")
 	}
-	var target *goxmlview.Error
+	var target *core.Error
 	if !errors.As(err, &target) {
 		t.Fatalf("error is %T", err)
 	}

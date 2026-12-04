@@ -13,7 +13,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
@@ -38,7 +38,7 @@ func resolveRegistry(reg *registry.Registry) *registry.Registry {
 }
 
 // Parse decodes a document from r under cfg's limits.
-func Parse(r io.Reader, cfg goxmlview.Config, reg *registry.Registry) (definition.Document, error) {
+func Parse(r io.Reader, cfg core.Config, reg *registry.Registry) (definition.Document, error) {
 	if err := cfg.Validate(); err != nil {
 		return definition.Document{}, err
 	}
@@ -46,10 +46,10 @@ func Parse(r io.Reader, cfg goxmlview.Config, reg *registry.Registry) (definitio
 	// reading an unbounded stream.
 	data, err := io.ReadAll(io.LimitReader(r, int64(cfg.MaxDocumentSize)+1))
 	if err != nil {
-		return definition.Document{}, &goxmlview.Error{Msg: "read view", Err: err}
+		return definition.Document{}, &core.Error{Msg: "read view", Err: err}
 	}
 	if len(data) > cfg.MaxDocumentSize {
-		return definition.Document{}, &goxmlview.Error{
+		return definition.Document{}, &core.Error{
 			Msg: fmt.Sprintf("document exceeds %d bytes", cfg.MaxDocumentSize),
 		}
 	}
@@ -57,12 +57,12 @@ func Parse(r io.Reader, cfg goxmlview.Config, reg *registry.Registry) (definitio
 }
 
 // ParseBytes decodes a document from memory.
-func ParseBytes(data []byte, cfg goxmlview.Config, reg *registry.Registry) (definition.Document, error) {
+func ParseBytes(data []byte, cfg core.Config, reg *registry.Registry) (definition.Document, error) {
 	if err := cfg.Validate(); err != nil {
 		return definition.Document{}, err
 	}
 	if len(data) > cfg.MaxDocumentSize {
-		return definition.Document{}, &goxmlview.Error{
+		return definition.Document{}, &core.Error{
 			Msg: fmt.Sprintf("document exceeds %d bytes", cfg.MaxDocumentSize),
 		}
 	}
@@ -70,24 +70,24 @@ func ParseBytes(data []byte, cfg goxmlview.Config, reg *registry.Registry) (defi
 }
 
 // ParseString decodes a document from a string.
-func ParseString(s string, cfg goxmlview.Config, reg *registry.Registry) (definition.Document, error) {
+func ParseString(s string, cfg core.Config, reg *registry.Registry) (definition.Document, error) {
 	return ParseBytes([]byte(s), cfg, reg)
 }
 
 // ParseFile decodes path. Open errors carry File; after a successful
 // open, File is stamped onto any diagnostic that lacks one, so every
 // error names the file without callers threading paths through.
-func ParseFile(path string, cfg goxmlview.Config, reg *registry.Registry) (definition.Document, error) {
+func ParseFile(path string, cfg core.Config, reg *registry.Registry) (definition.Document, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return definition.Document{}, &goxmlview.Error{File: path, Msg: "open view", Err: err}
+		return definition.Document{}, &core.Error{File: path, Msg: "open view", Err: err}
 	}
 	defer f.Close()
 	doc, err := Parse(f, cfg, reg)
 	if err == nil {
 		return doc, nil
 	}
-	var perr *goxmlview.Error
+	var perr *core.Error
 	if errors.As(err, &perr) && perr.File == "" {
 		perr.File = path
 	}

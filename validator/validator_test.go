@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/parser"
 	"github.com/tidjee-dev/goxmlview/registry"
@@ -12,12 +12,12 @@ import (
 
 const testNS = "https://github.com/tidjee-dev/goxmlview"
 
-func testConfig() goxmlview.Config     { return goxmlview.DefaultConfig() }
+func testConfig() core.Config          { return core.DefaultConfig() }
 func testRegistry() *registry.Registry { return registry.Default() }
 
 // validateDoc runs the real pipeline: parse, then validate. Most tests go
 // through both stages exactly as the engine will drive them.
-func validateDoc(t *testing.T, doc string) (definition.Document, []*goxmlview.Error) {
+func validateDoc(t *testing.T, doc string) (definition.Document, []*core.Error) {
 	t.Helper()
 	parsed, err := parser.ParseString(doc, testConfig(), testRegistry())
 	if err != nil {

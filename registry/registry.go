@@ -14,7 +14,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 )
 
 // Registry maps component names to definitions. Each instance is
@@ -35,12 +35,12 @@ func New() *Registry {
 // is rejected for the same reason misspelled lookups must stay loud.
 func (r *Registry) Register(d ComponentDefinition) error {
 	if d.Name == "" {
-		return &goxmlview.Error{Msg: "component name must not be empty"}
+		return &core.Error{Msg: "component name must not be empty"}
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, exists := r.components[d.Name]; exists {
-		return &goxmlview.Error{Element: d.Name, Msg: "component already registered"}
+		return &core.Error{Element: d.Name, Msg: "component already registered"}
 	}
 	r.components[d.Name] = copyDefinition(d)
 	return nil

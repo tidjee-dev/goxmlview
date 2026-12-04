@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview/core"
 )
 
 func mustRegister(t *testing.T, r *Registry, d ComponentDefinition) {
@@ -23,9 +23,9 @@ func TestRegisterDuplicate(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected duplicate error, got nil")
 	}
-	var target *goxmlview.Error
+	var target *core.Error
 	if !errors.As(err, &target) {
-		t.Fatalf("error is %T, want *goxmlview.Error", err)
+		t.Fatalf("error is %T, want *core.Error", err)
 	}
 	if target.Element != "demo" {
 		t.Errorf("Element = %q, want %q", target.Element, "demo")
