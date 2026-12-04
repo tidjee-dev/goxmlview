@@ -191,15 +191,6 @@ func parseDocument(data []byte, cfg core.Config, reg *registry.Registry) (defini
 // offsets); the attribute NAME travels in Property.Name /
 // Binding.Property, which is what §12 diagnostics point at.
 func fillNode(data []byte, off int64, line, col int, def registry.ComponentDefinition, known bool, t *xml.StartElement, parent string, n *definition.Node) error {
-	declared := func(name string) (registry.PropertyDefinition, bool) {
-		for _, p := range def.Properties {
-			if p.Name == name {
-				return p, true
-			}
-		}
-		return registry.PropertyDefinition{}, false
-	}
-
 	var oneWays []oneWayBind
 	// First pass: plain attributes. bind: attributes wait for the second
 	// pass so mutual exclusion reads naturally.
@@ -233,7 +224,7 @@ func fillNode(data []byte, off int64, line, col int, def registry.ComponentDefin
 			// inventing interpretations would violate "never guess".
 			continue
 		}
-		pd, ok := declared(name)
+		pd, ok := def.Resolve(name)
 		if !ok {
 			return errAt(data, off, n.Component, "unknown attribute %q", name)
 		}
@@ -259,7 +250,7 @@ func fillNode(data []byte, off int64, line, col int, def registry.ComponentDefin
 		if !known {
 			continue // dropped with the rest; validator rejects the element
 		}
-		pd, ok := declared(name)
+		pd, ok := def.Resolve(name)
 		if !ok {
 			return errAt(data, off, n.Component, "unknown attribute %q", "bind:"+name)
 		}

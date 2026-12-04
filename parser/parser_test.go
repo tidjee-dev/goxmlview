@@ -422,3 +422,40 @@ func TestParseCustomComponent(t *testing.T) {
 		t.Errorf("chart type = %+v", got)
 	}
 }
+
+func TestParseTranslatableFallback(t *testing.T) {
+	// A single-declared translatable base accepts the -key spelling;
+	// the parser files it as a translation Key without a twin entry.
+	r := registry.New()
+	if err := r.Register(registry.ComponentDefinition{
+		Name: "card",
+		Properties: []registry.PropertyDefinition{
+			{Name: "title", Kind: definition.KindTranslatable},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	doc, err := ParseString(`<view xmlns="`+testNS+`" version="1" id="a.b" type="generic"><card title-key="t.hi"/></view>`, testConfig(), r)
+	if err != nil {
+		t.Fatalf("ParseString: %v", err)
+	}
+	got := propByName(t, doc.View.Root.Properties, "title-key")
+	if got.Kind != definition.KindTranslatable || got.Key != "t.hi" || got.Value != "" {
+		t.Errorf("fallback filed wrong: %+v", got)
+	}
+}
+
+func TestParseTranslatableFallbackRejectsPlain(t *testing.T) {
+	// A -key spelling on a non-translatable base is still unknown.
+	r := registry.New()
+	if err := r.Register(registry.ComponentDefinition{
+		Name:       "box",
+		Properties: []registry.PropertyDefinition{{Name: "gap", Kind: definition.KindInteger}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	_, err := ParseString(`<view xmlns="`+testNS+`" version="1" id="a.b" type="generic"><box gap-key="x"/></view>`, testConfig(), r)
+	if err == nil {
+		t.Fatal("expected unknown attribute error, got nil")
+	}
+}

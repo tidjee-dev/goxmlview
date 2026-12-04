@@ -363,3 +363,47 @@ func TestValidateNilRegistry(t *testing.T) {
 		t.Errorf("nil registry should mean built-ins, got %v", errs)
 	}
 }
+
+func singleBaseRegistry(t *testing.T) *registry.Registry {
+	t.Helper()
+	r := registry.New()
+	err := r.Register(registry.ComponentDefinition{
+		Name:     "card",
+		Category: "container",
+		Properties: []registry.PropertyDefinition{
+			{Name: "title", Kind: definition.KindTranslatable, Required: true},
+		},
+		Children: registry.ChildrenRule{Kind: registry.ChildrenNone},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func TestValidateSingleDeclaredPair(t *testing.T) {
+	// The brief's §10 shape: only the base is declared. Literal, key,
+	// and required-satisfied-by-key all validate; both at once fails.
+	r := singleBaseRegistry(t)
+	for _, tc := range []struct{ name, inner string }{
+		{"literal", `<card title="Sales"/>`},
+		{"key", `<card title-key="sales.title"/>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, err := parser.ParseString(viewWrap(tc.inner), testConfig(), r)
+			if err != nil {
+				t.Fatalf("parse: %v", err)
+			}
+			if errs := Validate(doc, testConfig(), r); len(errs) != 0 {
+				t.Errorf("expected valid, got %v", errs)
+			}
+		})
+	}
+	doc, err := parser.ParseString(viewWrap(`<card title="Sales" title-key="sales.title"/>`), testConfig(), r)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if errs := Validate(doc, testConfig(), r); len(errs) == 0 {
+		t.Error("expected mutual-exclusion error, got nil")
+	}
+}

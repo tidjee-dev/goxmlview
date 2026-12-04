@@ -55,10 +55,12 @@ func (v *validator) properties(n *definition.Node, def *registry.ComponentDefini
 		}
 	}
 
-	// Value pass over actuals.
+	// Value pass over actuals. Resolve (not exact lookup): a "-key"
+	// spelling on a single-declared translatable base is the same
+	// property, not an unknown attribute.
 	for i := range n.Properties {
 		p := &n.Properties[i]
-		pd, ok := lookupProp(def, p.Name)
+		pd, ok := def.Resolve(p.Name)
 		if !ok {
 			// Unreachable via the parser (it rejects these); reachable
 			// via hand-built ASTs, which the validator must survive.
@@ -132,7 +134,7 @@ func (v *validator) propertyValue(n *definition.Node, p *definition.Property, pd
 func (v *validator) bindings(n *definition.Node, def *registry.ComponentDefinition) {
 	for i := range n.Bindings {
 		b := &n.Bindings[i]
-		pd, ok := lookupProp(def, b.Property)
+		pd, ok := def.Resolve(b.Property)
 		if !ok {
 			v.at(b.Line, b.Column, n.Component, "unknown property %q", b.Property)
 			continue

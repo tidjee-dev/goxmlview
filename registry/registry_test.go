@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/tidjee-dev/goxmlview/core"
+	"github.com/tidjee-dev/goxmlview/definition"
 )
 
 func mustRegister(t *testing.T, r *Registry, d ComponentDefinition) {
@@ -134,5 +135,35 @@ func TestConcurrentUse(t *testing.T) {
 	wg.Wait()
 	if n := len(r.Names()); n != 8 {
 		t.Errorf("registered = %d, want 8", n)
+	}
+}
+
+func TestResolve(t *testing.T) {
+	r := New()
+	mustRegister(t, r, ComponentDefinition{
+		Name: "card",
+		Properties: []PropertyDefinition{
+			{Name: "title", Kind: definition.KindTranslatable},
+			{Name: "gap", Kind: definition.KindInteger},
+		},
+	})
+	def, _ := r.Lookup("card")
+	if _, ok := def.Resolve("title"); !ok {
+		t.Error("exact match should resolve")
+	}
+	if _, ok := def.Resolve("gap"); !ok {
+		t.Error("exact match should resolve")
+	}
+	// Single-declared translatable base: the -key spelling resolves
+	// through it, so custom components declare only the base form.
+	if p, ok := def.Resolve("title-key"); !ok || p.Name != "title" {
+		t.Errorf("title-key should resolve to title, got %+v, %v", p, ok)
+	}
+	// No twin, no translatable base: undeclared.
+	if _, ok := def.Resolve("gap-key"); ok {
+		t.Error("gap-key should not resolve: gap is not translatable")
+	}
+	if _, ok := def.Resolve("bogus"); ok {
+		t.Error("bogus should not resolve")
 	}
 }

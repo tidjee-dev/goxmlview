@@ -107,14 +107,17 @@ func lookupProp(def *registry.ComponentDefinition, name string) (registry.Proper
 	return registry.PropertyDefinition{}, false
 }
 
-// isPairMember reports whether name belongs to a translatable pair:
-// either it ends in "-key" with the base declared, or the suffixed twin
-// is declared.
+// isPairMember reports whether name belongs to a translatable pair: the
+// base is declared with a translatable kind (the twin may be declared
+// too, or implied via Resolve).
 func isPairMember(def *registry.ComponentDefinition, name string) bool {
-	if strings.HasSuffix(name, "-key") {
-		_, ok := lookupProp(def, name[:len(name)-4])
-		return ok
+	base := name
+	if strings.HasSuffix(base, "-key") {
+		base = base[:len(base)-4]
 	}
-	_, ok := lookupProp(def, name+"-key")
-	return ok
+	bd, ok := lookupProp(def, base)
+	if !ok || bd.Kind != definition.KindTranslatable {
+		return false
+	}
+	return true
 }

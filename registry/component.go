@@ -1,6 +1,11 @@
 package registry
 
-import "slices"
+import (
+	"slices"
+	"strings"
+
+	"github.com/tidjee-dev/goxmlview/definition"
+)
 
 // ChildrenKind selects how a component constrains its children.
 type ChildrenKind string
@@ -57,4 +62,33 @@ type ComponentDefinition struct {
 	Children   ChildrenRule
 	// Events lists interaction slots; see EventDefinition.
 	Events []EventDefinition
+}
+
+// Resolve returns the declaration for an attribute name. Exact matches
+// win; otherwise a "-key" suffix falls back to a translatable base
+// (title-key resolves through title), so custom components declare only
+// the base form and both spellings work. Anything else is undeclared.
+// Parser, validator, and compiler all resolve through here: one rule,
+// one place.
+func (d ComponentDefinition) Resolve(name string) (PropertyDefinition, bool) {
+	for _, p := range d.Properties {
+		if p.Name == name {
+			return p, true
+		}
+	}
+	if strings.HasSuffix(name, "-key") {
+		if base, ok := d.resolveExact(name[:len(name)-4]); ok && base.Kind == definition.KindTranslatable {
+			return base, true
+		}
+	}
+	return PropertyDefinition{}, false
+}
+
+func (d ComponentDefinition) resolveExact(name string) (PropertyDefinition, bool) {
+	for _, p := range d.Properties {
+		if p.Name == name {
+			return p, true
+		}
+	}
+	return PropertyDefinition{}, false
 }

@@ -65,7 +65,7 @@ func (c *compiler) node(n *definition.Node) (runtime.Node, error) {
 	actions := map[string]string{}
 	for i := range n.Properties {
 		p := &n.Properties[i]
-		pd, ok := lookupProp(&def, p.Name)
+		pd, ok := def.Resolve(p.Name)
 		if !ok {
 			return runtime.Node{}, at(n, "unknown property %q", p.Name)
 		}
@@ -86,7 +86,7 @@ func (c *compiler) node(n *definition.Node) (runtime.Node, error) {
 	}
 	for i := range n.Bindings {
 		b := &n.Bindings[i]
-		pd, ok := lookupProp(&def, b.Property)
+		pd, ok := def.Resolve(b.Property)
 		if !ok || pd.Kind != definition.KindBinding {
 			return runtime.Node{}, at(n, "unknown binding %q", b.Property)
 		}
@@ -260,13 +260,9 @@ func lookupProp(def *registry.ComponentDefinition, name string) (registry.Proper
 
 func isPairMember(def *registry.ComponentDefinition, name string) bool {
 	base := name
-	if len(name) > 4 && name[len(name)-4:] == "-key" {
-		base = name[:len(name)-4]
-		if _, ok := lookupProp(def, base); ok {
-			return true
-		}
-		return false
+	if strings.HasSuffix(base, "-key") {
+		base = base[:len(base)-4]
 	}
-	_, ok := lookupProp(def, name+"-key")
-	return ok
+	bd, ok := lookupProp(def, base)
+	return ok && bd.Kind == definition.KindTranslatable
 }
