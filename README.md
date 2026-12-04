@@ -6,7 +6,7 @@ Go library `github.com/tidjee-dev/goxmlview`: declarative XML UI definitions, pa
 - Site index (GitHub Pages): [docs/index.md](docs/index.md)
 - Fixtures: [testdata/valid](testdata/valid), [testdata/invalid](testdata/invalid)
 
-Status: Phase 1 — foundations (parse, validate, registry). `Compile` arrives in Phase 3; schemas (XSD / JSON Schema) with it.
+Status: Phases 1–2 done (foundations + expressions). Phase 3 in progress (compiler); runtime contract lives in `runtime/`.
 
 ## Usage
 
