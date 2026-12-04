@@ -1,7 +1,7 @@
 # GXV v1 Specification — goxmlview
 
 - Status: **Draft for review (Phase 0)**
-- XML schema namespace: `https://github.com/tidjee-dev/goxmlview/schema`
+- XML schema namespace: `https://github.com/tidjee-dev/goxmlview`
 - XML schema version: `1`
 - Runtime schema version: `1`
 - Owning library: `github.com/tidjee-dev/goxmlview`
@@ -94,7 +94,7 @@ Established decisions (not revisited without a concrete technical problem):
 | Business logic          | Go application-managed                                                           |
 | Localization            | Translation provider contract; keys preserved to frontend                        |
 | Expressions             | Dedicated safe expression language                                               |
-| XML namespace           | `https://github.com/tidjee-dev/goxmlview/schema`                                                   |
+| XML namespace           | `https://github.com/tidjee-dev/goxmlview`                                                   |
 | XML schema version      | `1`                                                                              |
 | Runtime schema version  | `1`                                                                              |
 
@@ -108,7 +108,7 @@ Mentor note (why this shape): the pipeline separates _what the developer wrote_ 
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema"
+<view xmlns="https://github.com/tidjee-dev/goxmlview"
       version="1"
       id="contacts.list"
       type="list">
@@ -122,7 +122,7 @@ Mentor note (why this shape): the pipeline separates _what the developer wrote_ 
 Rules:
 
 1. The root element MUST be `<view>`.
-2. Its namespace URI MUST be exactly `https://github.com/tidjee-dev/goxmlview/schema`. The prefix is irrelevant (default namespace or any prefix); the parser resolves by URI + local name, never by prefix string.
+2. Its namespace URI MUST be exactly `https://github.com/tidjee-dev/goxmlview`. The prefix is irrelevant (default namespace or any prefix); the parser resolves by URI + local name, never by prefix string.
 3. `version` (required): MUST be exactly `"1"` in v1. Parsers MUST reject any other value with a structured error.
 4. `id` (required): view identifier, `1–128` chars, pattern `^[A-Za-z0-9_.-]+$`. SHOULD be dotted (`contacts.list`) but this is a convention, not enforced beyond the pattern. Uniqueness across views is the application's responsibility.
 5. `type` (required): one of `generic | list | form | detail | kanban` (see §3.2).
@@ -656,7 +656,7 @@ Literals are NOT inlined as bare JSON scalars — every property value is an obj
 XML:
 
 ```xml
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="contacts.list" type="list">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.list" type="list">
   <layout direction="vertical" gap="4">
     <row align="center" justify="between">
       <heading level="1" text-key="contacts.title"/>
@@ -829,7 +829,7 @@ All errors MUST be structured with source location (file, line, column, element/
 ### 16.1 Valid: business form view
 
 ```xml
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="contacts.form" type="form">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.form" type="form">
   <layout direction="vertical" gap="4">
     <heading level="1" text-key="contacts.editTitle"/>
     <input bind:value="ui.name" placeholder-key="contacts.name" required="true"/>
@@ -847,7 +847,7 @@ Exercises: translatable pairs, two-way `ui.*` bindings, enum/boolean literals, e
 ### 16.2 Valid: conditional detail view
 
 ```xml
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="contacts.detail" type="detail">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.detail" type="detail">
   <layout direction="vertical" gap="4">
     <heading level="1" text-key="contacts.detailTitle"/>
     <text text="Fallback literal (prototype only)"/>
@@ -871,21 +871,21 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 
 ```xml
 <!-- INVALID: text content instead of attributes -->
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <text>Hello</text>
 </view>
 ```
 
 ```xml
 <!-- INVALID: both literal and key -->
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <button label="Save" label-key="common.save" action="contacts.save"/>
 </view>
 ```
 
 ```xml
 <!-- INVALID: column outside table -->
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <layout direction="vertical" gap="4">
     <column field="name"/>
   </layout>
@@ -894,7 +894,7 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 
 ```xml
 <!-- INVALID: two-way binding to business data -->
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <layout direction="vertical" gap="4">
     <input bind:value="data.contact.name"/>
   </layout>
@@ -903,7 +903,7 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 
 ```xml
 <!-- INVALID: expression with call -->
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <layout direction="vertical" gap="4">
     <button label-key="common.save" action="contacts.save" disabled="isSaving()"/>
   </layout>
@@ -914,7 +914,7 @@ Exercises: `visible` expressions over `permissions.*`, `field` display, literal-
 <!-- INVALID: DOCTYPE must be rejected -->
 <?xml version="1.0"?>
 <!DOCTYPE view [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]>
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema" version="1" id="x.y" type="generic">
+<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="x.y" type="generic">
   <text text="hi"/>
 </view>
 ```

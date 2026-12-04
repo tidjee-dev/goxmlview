@@ -3,7 +3,7 @@
 Canonical namespace (stable identifier, never a download):
 
 ```
-https://github.com/tidjee-dev/goxmlview/schema
+https://github.com/tidjee-dev/goxmlview
 ```
 
 Versioned files in this folder:
@@ -28,7 +28,7 @@ XSD cannot do that: a prefixed attribute MUST belong to a namespace. So:
 For XSD-validated files, add both namespaces:
 
 ```xml
-<view xmlns="https://github.com/tidjee-dev/goxmlview/schema"
+<view xmlns="https://github.com/tidjee-dev/goxmlview"
       xmlns:bind="https://github.com/tidjee-dev/goxmlview/bind"
       version="1" id="contacts.list" type="list">
   <layout direction="vertical" gap="4">
@@ -60,18 +60,19 @@ The XSD is deliberately permissive there; the validator rejects what XSD waves t
 Namespace (permanent identifier, no purchase needed):
 
 ```
-https://github.com/tidjee-dev/goxmlview/schema
+https://github.com/tidjee-dev/goxmlview
 ```
 
-It resolves to the future `goxmlview` repo page. That is fine — a namespace
-URI is an identifier first, documentation link second. Do NOT change it per
-repo rename; it names the language, not this demo checkout.
+It resolves to this repo's front page. That is the point — a namespace
+URI is an identifier first, documentation link second. (The earlier
+`/schema`-suffixed URI 404d in a browser because that is not a browsable
+GitHub route.) Do NOT change it on repo renames; it names the language.
 
 Actual file downloads (free, no domain):
 
 1. Commit this folder as-is (canonical, versioned paths — never move `v1/` once published).
 2. Enable GitHub Pages on this repo (Settings → Pages → Deploy from branch → `main` → root or `/docs` — see `docs/_config.yml` and `docs/index.md`). Keep the published URLs stable, e.g. `https://tidjee-dev.github.io/goxmlview/schema/v1/gxv.xsd` for now.
-3. When the real `github.com/tidjee-dev/goxmlview` repo exists, move these exact files there and publish `https://tidjee-dev.github.io/goxmlview/schema/v1/...`. The namespace URI above stays unchanged.
-4. Link the namespace to the docs: in the future repo's README/Pages index, state "Namespace: https://github.com/tidjee-dev/goxmlview/schema — spec + XSD under /schema/v1/". No redirect or domain purchase required.
+3. This repo IS `github.com/tidjee-dev/goxmlview`, so nothing moves. Keep publishing `https://tidjee-dev.github.io/goxmlview/schema/v1/...` once Pages is on. The namespace URI above stays unchanged.
+4. Link the namespace to the docs: in the README/Pages index, state "Namespace: https://github.com/tidjee-dev/goxmlview — spec + XSD under /schema/v1/". No redirect or domain purchase required.
 
 Never point the namespace itself at `raw.githubusercontent.com` — branch-dependent, wrong content-type, not persistent.

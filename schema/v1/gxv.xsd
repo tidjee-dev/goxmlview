@@ -2,7 +2,7 @@
 <!--
   GXV v1 XML Schema (skeleton / editor-assist).
 
-  Namespace: https://github.com/tidjee-dev/goxmlview/schema
+  Namespace: https://github.com/tidjee-dev/goxmlview
   Version: 1
   Repo location: schema/v1/gxv.xsd
   Pages URL (once Pages is enabled): https://tidjee-dev.github.io/goxmlview/schema/v1/gxv.xsd
@@ -21,8 +21,8 @@
   accepts bind:value with or without that declaration.
 -->
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-    targetNamespace="https://github.com/tidjee-dev/goxmlview/schema"
-    xmlns:gxv="https://github.com/tidjee-dev/goxmlview/schema"
+    targetNamespace="https://github.com/tidjee-dev/goxmlview"
+    xmlns:gxv="https://github.com/tidjee-dev/goxmlview"
     xmlns:bind="https://github.com/tidjee-dev/goxmlview/bind"
     elementFormDefault="qualified"
     attributeFormDefault="unqualified">

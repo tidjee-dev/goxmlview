@@ -3,7 +3,7 @@
 XML-based UI definition engine in Go. This site hosts the specification and the versioned schemas.
 
 - **Spec (normative):** [GXV-SPEC.md](./GXV-SPEC.md)
-- **XML namespace:** `https://github.com/tidjee-dev/goxmlview/schema`
+- **XML namespace:** `https://github.com/tidjee-dev/goxmlview`
 - **XSD (v1, informative):** [schema/v1/gxv.xsd](../schema/v1/gxv.xsd) · [bind attrs](../schema/v1/gxv-bind.xsd)
 - **Runtime JSON Schema (v1, informative):** [runtime.schema.json](../schema/v1/runtime.schema.json)
 
