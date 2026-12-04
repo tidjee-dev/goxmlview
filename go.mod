@@ -1,3 +1,3 @@
-module github.com/tidjee-dev/goxmlview-demo
+module github.com/tidjee-dev/goxmlview
 
 go 1.27.4

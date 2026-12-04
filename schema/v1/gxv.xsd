@@ -5,7 +5,7 @@
   Namespace: https://github.com/tidjee-dev/goxmlview/schema
   Version: 1
   Repo location: schema/v1/gxv.xsd
-  Pages URL (once Pages is enabled): https://tidjee-dev.github.io/goxmlview-demo/schema/v1/gxv.xsd
+  Pages URL (once Pages is enabled): https://tidjee-dev.github.io/goxmlview/schema/v1/gxv.xsd
 
   NORMATIVE DOCUMENT IS docs/GXV-SPEC.md. This XSD is informative:
   - It catches typos, unknown elements, bad enums in editors and CI.

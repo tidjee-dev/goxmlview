@@ -1,6 +1,6 @@
-# goxmlview-demo
+# goxmlview
 
-Scratch/demo module for `github.com/tidjee-dev/goxmlview` development.
+Go library `github.com/tidjee-dev/goxmlview`.
 
 - Spec (normative): [docs/GXV-SPEC.md](docs/GXV-SPEC.md)
 - Site index (GitHub Pages): [docs/index.md](docs/index.md)

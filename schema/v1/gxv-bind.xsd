@@ -4,7 +4,7 @@
 
   Target namespace: https://github.com/tidjee-dev/goxmlview/bind
   Canonical location (GitHub Pages, once enabled):
-    https://tidjee-dev.github.io/goxmlview-demo/schema/v1/gxv-bind.xsd
+    https://tidjee-dev.github.io/goxmlview/schema/v1/gxv-bind.xsd
   Repo location: schema/v1/gxv-bind.xsd
 
   Why a separate namespace?

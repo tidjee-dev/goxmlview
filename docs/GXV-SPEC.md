@@ -4,7 +4,7 @@
 - XML schema namespace: `https://github.com/tidjee-dev/goxmlview/schema`
 - XML schema version: `1`
 - Runtime schema version: `1`
-- Owning library: `github.com/tidjee-dev/goxmlview` (this repo is the demo/scratch module `goxmlview-demo`; the spec targets the future library module)
+- Owning library: `github.com/tidjee-dev/goxmlview`
 - Author: senior-engineer draft, awaiting review. No implementation code is implied by this document.
 
 This document is the normative definition of GXV v1. If the implementation disagrees with this document, the document wins until it is explicitly amended.

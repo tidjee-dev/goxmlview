@@ -10,7 +10,7 @@ Versioned files in this folder:
 
 | File | Purpose | Pages URL (after enabling Pages) |
 |---|---|---|
-| `v1/gxv.xsd` | XSD for editors + `xmllint --schema` (informative) | `https://tidjee-dev.github.io/goxmlview-demo/schema/v1/gxv.xsd` |
+| `v1/gxv.xsd` | XSD for editors + `xmllint --schema` (informative) | `https://tidjee-dev.github.io/goxmlview/schema/v1/gxv.xsd` |
 | `v1/gxv-bind.xsd` | `bind:value` / `bind:checked` attribute definitions (imported by `gxv.xsd`) | `.../schema/v1/gxv-bind.xsd` |
 | `v1/runtime.schema.json` | JSON Schema for compiled output (§11) | `.../schema/v1/runtime.schema.json` |
 
@@ -70,7 +70,7 @@ repo rename; it names the language, not this demo checkout.
 Actual file downloads (free, no domain):
 
 1. Commit this folder as-is (canonical, versioned paths — never move `v1/` once published).
-2. Enable GitHub Pages on this repo (Settings → Pages → Deploy from branch → `main` → root or `/docs` — see `docs/_config.yml` and `docs/index.md`). Keep the published URLs stable, e.g. `https://tidjee-dev.github.io/goxmlview-demo/schema/v1/gxv.xsd` for now.
+2. Enable GitHub Pages on this repo (Settings → Pages → Deploy from branch → `main` → root or `/docs` — see `docs/_config.yml` and `docs/index.md`). Keep the published URLs stable, e.g. `https://tidjee-dev.github.io/goxmlview/schema/v1/gxv.xsd` for now.
 3. When the real `github.com/tidjee-dev/goxmlview` repo exists, move these exact files there and publish `https://tidjee-dev.github.io/goxmlview/schema/v1/...`. The namespace URI above stays unchanged.
 4. Link the namespace to the docs: in the future repo's README/Pages index, state "Namespace: https://github.com/tidjee-dev/goxmlview/schema — spec + XSD under /schema/v1/". No redirect or domain purchase required.
 
