@@ -11,8 +11,14 @@ func strProp(name string, values ...string) PropertyDefinition {
 	return PropertyDefinition{Name: name, Kind: definition.KindString, Values: values}
 }
 
-func intProp(name string) PropertyDefinition {
-	return PropertyDefinition{Name: name, Kind: definition.KindInteger}
+func intRangeProp(name string, min, max int) PropertyDefinition {
+	return PropertyDefinition{Name: name, Kind: definition.KindInteger, Min: min, Max: max, HasRange: true}
+}
+
+func reqIntRangeProp(name string, min, max int) PropertyDefinition {
+	p := intRangeProp(name, min, max)
+	p.Required = true
+	return p
 }
 
 func reqIntProp(name string) PropertyDefinition {
@@ -72,7 +78,7 @@ var builtins = []ComponentDefinition{
 			strProp("direction", "vertical", "horizontal"),
 			strProp("align", "start", "center", "end", "stretch"),
 			strProp("justify", "start", "center", "end", "between", "around"),
-			intProp("gap"),
+			intRangeProp("gap", 0, 12),
 			exprProp("visible"),
 		},
 		Children: openContainers,
@@ -81,8 +87,8 @@ var builtins = []ComponentDefinition{
 		Name:     "grid",
 		Category: "container",
 		Properties: []PropertyDefinition{
-			reqIntProp("columns"),
-			intProp("gap"),
+			reqIntRangeProp("columns", 1, 12),
+			intRangeProp("gap", 0, 12),
 			exprProp("visible"),
 		},
 		Children: openContainers,
@@ -90,13 +96,13 @@ var builtins = []ComponentDefinition{
 	{
 		Name:       "card",
 		Category:   "container",
-		Properties: withTransPairs("title", false, intProp("gap"), exprProp("visible")),
+		Properties: withTransPairs("title", false, intRangeProp("gap", 0, 12), exprProp("visible")),
 		Children:   openContainers,
 	},
 	{
 		Name:       "section",
 		Category:   "container",
-		Properties: withTransPairs("title", false, intProp("gap"), exprProp("visible")),
+		Properties: withTransPairs("title", false, intRangeProp("gap", 0, 12), exprProp("visible")),
 		Children:   openContainers,
 	},
 	{
@@ -109,7 +115,7 @@ var builtins = []ComponentDefinition{
 		Name:     "heading",
 		Category: "content",
 		Properties: withTransPairs("text", true,
-			reqIntProp("level"),
+			reqIntRangeProp("level", 1, 6),
 			exprProp("visible"),
 		),
 		Children: leaf(),

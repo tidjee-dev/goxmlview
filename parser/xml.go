@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	goxmlview "github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/registry"
 )
