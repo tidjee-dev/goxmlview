@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1",
+  "id": "contacts.list",
+  "type": "list",
+  "root": {
+    "type": "flex",
+    "properties": {
+      "align": {
+        "kind": "enum",
+        "value": "start"
+      },
+      "direction": {
+        "kind": "enum",
+        "value": "vertical"
+      },
+      "gap": {
+        "kind": "integer",
+        "value": 4
+      },
+      "justify": {
+        "kind": "enum",
+        "value": "start"
+      }
+    },
+    "bindings": {},
+    "events": {},
+    "children": [
+      {
+        "type": "flex",
+        "properties": {
+          "align": {
+            "kind": "enum",
+            "value": "center"
+          },
+          "direction": {
+            "kind": "enum",
+            "value": "horizontal"
+          },
+          "gap": {
+            "kind": "integer",
+            "value": 4
+          },
+          "justify": {
+            "kind": "enum",
+            "value": "between"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": [
+          {
+            "type": "heading",
+            "properties": {
+              "level": {
+                "kind": "integer",
+                "value": 1
+              },
+              "text": {
+                "kind": "translation",
+                "key": "contacts.title"
+              }
+            },
+            "bindings": {},
+            "events": {},
+            "children": []
+          },
+          {
+            "type": "button",
+            "properties": {
+              "label": {
+                "kind": "translation",
+                "key": "common.create"
+              },
+              "variant": {
+                "kind": "enum",
+                "value": "primary"
+              }
+            },
+            "bindings": {},
+            "events": {
+              "click": {
+                "action": "contacts.create"
+              }
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "input",
+        "properties": {
+          "input-type": {
+            "kind": "enum",
+            "value": "text"
+          },
+          "placeholder": {
+            "kind": "translation",
+            "key": "contacts.search"
+          },
+          "required": {
+            "kind": "boolean",
+            "value": false
+          }
+        },
+        "bindings": {
+          "value": {
+            "ref": "ui.search",
+            "mode": "twoWay"
+          }
+        },
+        "events": {},
+        "children": []
+      },
+      {
+        "type": "table",
+        "properties": {
+          "data": {
+            "kind": "dataset",
+            "name": "contacts"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": [
+          {
+            "type": "column",
+            "properties": {
+              "field": {
+                "kind": "field",
+                "path": "name"
+              },
+              "label": {
+                "kind": "translation",
+                "key": "contacts.name"
+              }
+            },
+            "bindings": {},
+            "events": {},
+            "children": []
+          },
+          {
+            "type": "column",
+            "properties": {
+              "field": {
+                "kind": "field",
+                "path": "email"
+              },
+              "label": {
+                "kind": "translation",
+                "key": "contacts.email"
+              }
+            },
+            "bindings": {},
+            "events": {},
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

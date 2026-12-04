@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1",
+  "id": "contacts.detail",
+  "type": "detail",
+  "root": {
+    "type": "flex",
+    "properties": {
+      "align": {
+        "kind": "enum",
+        "value": "start"
+      },
+      "direction": {
+        "kind": "enum",
+        "value": "vertical"
+      },
+      "gap": {
+        "kind": "integer",
+        "value": 4
+      },
+      "justify": {
+        "kind": "enum",
+        "value": "start"
+      }
+    },
+    "bindings": {},
+    "events": {},
+    "children": [
+      {
+        "type": "heading",
+        "properties": {
+          "level": {
+            "kind": "integer",
+            "value": 1
+          },
+          "text": {
+            "kind": "translation",
+            "key": "contacts.detailTitle"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": []
+      },
+      {
+        "type": "text",
+        "properties": {
+          "text": {
+            "kind": "string",
+            "value": "Fallback literal (prototype only)"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": []
+      },
+      {
+        "type": "field",
+        "properties": {
+          "field": {
+            "kind": "field",
+            "path": "name"
+          },
+          "label": {
+            "kind": "translation",
+            "key": "contacts.name"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": []
+      },
+      {
+        "type": "field",
+        "properties": {
+          "field": {
+            "kind": "field",
+            "path": "email"
+          },
+          "label": {
+            "kind": "translation",
+            "key": "contacts.email"
+          },
+          "visible": {
+            "kind": "expression",
+            "source": "permissions.contacts.viewEmail"
+          }
+        },
+        "bindings": {},
+        "events": {},
+        "children": []
+      },
+      {
+        "type": "button",
+        "properties": {
+          "label": {
+            "kind": "translation",
+            "key": "common.edit"
+          },
+          "variant": {
+            "kind": "enum",
+            "value": "secondary"
+          },
+          "visible": {
+            "kind": "expression",
+            "source": "permissions.contacts.edit"
+          }
+        },
+        "bindings": {},
+        "events": {
+          "click": {
+            "action": "contacts.edit"
+          }
+        },
+        "children": []
+      }
+    ]
+  }
+}

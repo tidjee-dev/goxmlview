@@ -82,6 +82,6 @@ func copyDefinition(d ComponentDefinition) ComponentDefinition {
 	}
 	out.Children.Only = append([]string(nil), d.Children.Only...)
 	out.Children.Exclude = append([]string(nil), d.Children.Exclude...)
-	out.Events = append([]string(nil), d.Events...)
+	out.Events = append([]EventDefinition(nil), d.Events...)
 	return out
 }

@@ -36,6 +36,17 @@ func (r ChildrenRule) Allows(name string) bool {
 	}
 }
 
+// EventDefinition names an interaction slot and, optionally, the
+// property whose action value fills it. A component like button
+// declares {click, action}: its `action` attribute normalizes into the
+// click event at compile time (§10). Interactive-only slots (input
+// change) leave From empty: the frontend dispatches them, the
+// application handles them, and no attribute feeds them.
+type EventDefinition struct {
+	Name string
+	From string
+}
+
 // ComponentDefinition describes one component: its properties, nesting,
 // and events. Definitions are data; the validator interprets them.
 type ComponentDefinition struct {
@@ -44,6 +55,6 @@ type ComponentDefinition struct {
 	Category   string
 	Properties []PropertyDefinition
 	Children   ChildrenRule
-	// Events lists interaction slots, e.g. {"click"}, {"change"}.
-	Events []string
+	// Events lists interaction slots; see EventDefinition.
+	Events []EventDefinition
 }

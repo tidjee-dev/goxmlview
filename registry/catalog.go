@@ -29,6 +29,14 @@ func boolProp(name string) PropertyDefinition {
 	return PropertyDefinition{Name: name, Kind: definition.KindBoolean}
 }
 
+// withDefault marks the spec default compiled in when the source omits
+// the property (§11.2). The default rides the same literal syntax as
+// source values, so the compiler interprets it with the same code path.
+func withDefault(p PropertyDefinition, d string) PropertyDefinition {
+	p.Default, p.HasDefault = d, true
+	return p
+}
+
 func exprProp(name string) PropertyDefinition {
 	return PropertyDefinition{Name: name, Kind: definition.KindExpression}
 }
@@ -75,10 +83,10 @@ var builtins = []ComponentDefinition{
 		Name:     "flex",
 		Category: "container",
 		Properties: []PropertyDefinition{
-			strProp("direction", "vertical", "horizontal"),
-			strProp("align", "start", "center", "end", "stretch"),
-			strProp("justify", "start", "center", "end", "between", "around"),
-			intRangeProp("gap", 0, 12),
+			withDefault(strProp("direction", "vertical", "horizontal"), "vertical"),
+			withDefault(strProp("align", "start", "center", "end", "stretch"), "start"),
+			withDefault(strProp("justify", "start", "center", "end", "between", "around"), "start"),
+			withDefault(intRangeProp("gap", 0, 12), "4"),
 			exprProp("visible"),
 		},
 		Children: openContainers,
@@ -88,7 +96,7 @@ var builtins = []ComponentDefinition{
 		Category: "container",
 		Properties: []PropertyDefinition{
 			reqIntRangeProp("columns", 1, 12),
-			intRangeProp("gap", 0, 12),
+			withDefault(intRangeProp("gap", 0, 12), "4"),
 			exprProp("visible"),
 		},
 		Children: openContainers,
@@ -96,13 +104,13 @@ var builtins = []ComponentDefinition{
 	{
 		Name:       "card",
 		Category:   "container",
-		Properties: withTransPairs("title", false, intRangeProp("gap", 0, 12), exprProp("visible")),
+		Properties: withTransPairs("title", false, withDefault(intRangeProp("gap", 0, 12), "4"), exprProp("visible")),
 		Children:   openContainers,
 	},
 	{
 		Name:       "section",
 		Category:   "container",
-		Properties: withTransPairs("title", false, intRangeProp("gap", 0, 12), exprProp("visible")),
+		Properties: withTransPairs("title", false, withDefault(intRangeProp("gap", 0, 12), "4"), exprProp("visible")),
 		Children:   openContainers,
 	},
 	{
@@ -130,50 +138,50 @@ var builtins = []ComponentDefinition{
 		Name:     "button",
 		Category: "action",
 		Properties: withTransPairs("label", true,
-			strProp("variant", "primary", "secondary", "danger", "ghost"),
+			withDefault(strProp("variant", "primary", "secondary", "danger", "ghost"), "secondary"),
 			reqActionProp("action"),
 			exprProp("disabled"),
 			exprProp("visible"),
 		),
 		Children: leaf(),
-		Events:   []string{"click"},
+		Events:   []EventDefinition{{Name: "click", From: "action"}},
 	},
 	{
 		Name:     "input",
 		Category: "form",
 		Properties: withTransPairs("placeholder", false,
 			bindProp("value"),
-			strProp("input-type", "text", "number", "email", "password", "date"),
-			boolProp("required"),
+			withDefault(strProp("input-type", "text", "number", "email", "password", "date"), "text"),
+			withDefault(boolProp("required"), "false"),
 			exprProp("disabled"),
 			exprProp("visible"),
 		),
 		Children: leaf(),
-		Events:   []string{"change"},
+		Events:   []EventDefinition{{Name: "change"}},
 	},
 	{
 		Name:     "textarea",
 		Category: "form",
 		Properties: withTransPairs("placeholder", false,
 			bindProp("value"),
-			boolProp("required"),
+			withDefault(boolProp("required"), "false"),
 			exprProp("disabled"),
 			exprProp("visible"),
 		),
 		Children: leaf(),
-		Events:   []string{"change"},
+		Events:   []EventDefinition{{Name: "change"}},
 	},
 	{
 		Name:     "select",
 		Category: "form",
 		Properties: []PropertyDefinition{
 			bindProp("value"),
-			boolProp("required"),
+			withDefault(boolProp("required"), "false"),
 			exprProp("disabled"),
 			exprProp("visible"),
 		},
 		Children: ChildrenRule{Kind: ChildrenOnly, Only: []string{"option"}},
-		Events:   []string{"change"},
+		Events:   []EventDefinition{{Name: "change"}},
 	},
 	{
 		Name:     "option",
@@ -192,7 +200,7 @@ var builtins = []ComponentDefinition{
 			exprProp("visible"),
 		),
 		Children: leaf(),
-		Events:   []string{"change"},
+		Events:   []EventDefinition{{Name: "change"}},
 	},
 	{
 		Name:     "table",

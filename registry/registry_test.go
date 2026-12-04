@@ -46,15 +46,15 @@ func TestLookupMiss(t *testing.T) {
 
 func TestLookupCopyIsolation(t *testing.T) {
 	r := New()
-	mustRegister(t, r, ComponentDefinition{Name: "demo", Events: []string{"click"}})
+	mustRegister(t, r, ComponentDefinition{Name: "demo", Events: []EventDefinition{{Name: "click"}}})
 	got, ok := r.Lookup("demo")
 	if !ok {
 		t.Fatal("expected hit")
 	}
-	got.Events[0] = "mutated"
+	got.Events[0].Name = "mutated"
 	again, _ := r.Lookup("demo")
-	if again.Events[0] != "click" {
-		t.Errorf("registry corrupted through Lookup result: %v", again.Events)
+	if again.Events[0].Name != "click" {
+		t.Errorf("registry corrupted through Lookup result: %+v", again.Events)
 	}
 }
 
@@ -84,8 +84,8 @@ func TestDefaultCatalogSpotChecks(t *testing.T) {
 		t.Error("table children rule wrong")
 	}
 	button, _ := r.Lookup("button")
-	if len(button.Events) != 1 || button.Events[0] != "click" {
-		t.Errorf("button events = %v", button.Events)
+	if len(button.Events) != 1 || button.Events[0].Name != "click" || button.Events[0].From != "action" {
+		t.Errorf("button events = %+v", button.Events)
 	}
 	grid, _ := r.Lookup("grid")
 	for _, p := range grid.Properties {

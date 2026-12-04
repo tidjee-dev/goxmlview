@@ -11,21 +11,40 @@ Status: Phases 1–2 done (foundations + expressions). Phase 3 in progress (comp
 ## Usage
 
 ```go
-engine, err := goxmlview.New(goxmlview.DefaultConfig(), nil)
-if err != nil {
-    panic(err)
-}
+package main
 
-doc, err := engine.ParseString(`<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.list" type="list">...</view>`)
-if err != nil {
-    panic(err)
-}
+import (
+    "encoding/json"
 
-if errs := engine.Validate(doc); len(errs) != 0 {
-    panic(errs[0])
-}
+    "github.com/tidjee-dev/goxmlview"
+)
 
-// engine.Compile(doc) arrives in Phase 3.
+func main() {
+    engine, err := goxmlview.New(goxmlview.DefaultConfig(), nil)
+    if err != nil {
+        panic(err)
+    }
+
+    doc, err := engine.ParseString(`<view xmlns="https://github.com/tidjee-dev/goxmlview" version="1" id="contacts.list" type="list">...</view>`)
+    if err != nil {
+        panic(err)
+    }
+
+    if errs := engine.Validate(doc); len(errs) != 0 {
+        panic(errs[0])
+    }
+
+    view, err := engine.Compile(doc)
+    if err != nil {
+        panic(err)
+    }
+
+    out, err := json.Marshal(view)
+    if err != nil {
+        panic(err)
+    }
+    _ = out // ship to a frontend adapter
+}
 ```
 
 Mirrors `TestEngineEndToEnd`: if this snippet rots, that test fails first.

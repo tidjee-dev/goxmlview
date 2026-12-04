@@ -3,9 +3,11 @@ package goxmlview
 import (
 	"io"
 
+	"github.com/tidjee-dev/goxmlview/compiler"
 	"github.com/tidjee-dev/goxmlview/definition"
 	"github.com/tidjee-dev/goxmlview/parser"
 	"github.com/tidjee-dev/goxmlview/registry"
+	"github.com/tidjee-dev/goxmlview/runtime"
 	"github.com/tidjee-dev/goxmlview/validator"
 )
 
@@ -63,13 +65,9 @@ func (e *Engine) RegisterComponent(d registry.ComponentDefinition) error {
 	return e.reg.Register(d)
 }
 
-// RuntimeView is a placeholder for the Phase 3 compiled representation.
-// It exists so the Compile method shape is stable before the runtime
-// package lands; do not build on it.
-type RuntimeView struct{}
-
-// Compile reserves the Phase 3 step. It always fails until the compiler
-// lands — calling it now is a programming error, not a runtime condition.
-func (e *Engine) Compile(definition.Document) (RuntimeView, error) {
-	return RuntimeView{}, &Error{Msg: "compile: not implemented (arrives in Phase 3)"}
+// Compile converts a validated document into its runtime definition,
+// ready for json.Marshal. Unvalidated documents may fail here instead;
+// run Validate first for located diagnostics.
+func (e *Engine) Compile(doc definition.Document) (runtime.View, error) {
+	return compiler.Compile(doc, e.reg)
 }

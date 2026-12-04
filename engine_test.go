@@ -67,7 +67,7 @@ func TestEngineRegisterDuplicate(t *testing.T) {
 	}
 }
 
-func TestEngineCompileStub(t *testing.T) {
+func TestEngineCompileEndToEnd(t *testing.T) {
 	e, err := New(DefaultConfig(), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -76,9 +76,23 @@ func TestEngineCompileStub(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := e.Compile(doc); err == nil {
-		t.Fatal("expected stub error, got nil")
-	} else if !strings.Contains(err.Error(), "Phase 3") {
-		t.Errorf("stub error should point at Phase 3, got %v", err)
+	if errs := e.Validate(doc); len(errs) != 0 {
+		t.Fatalf("expected valid, got %v", errs)
+	}
+	view, err := e.Compile(doc)
+	if err != nil {
+		t.Fatalf("Compile: %v", err)
+	}
+	if view.SchemaVersion != "1" || view.ID != "contacts.list" || view.Type != "list" {
+		t.Errorf("envelope = %+v", view)
+	}
+	in := view.Root.Children[0]
+	got, ok := in.Properties["input-type"]
+	if !ok || got.Kind != "enum" || got.Value != "text" {
+		t.Errorf("input-type default missing: %+v", in.Properties)
+	}
+	bind, ok := in.Bindings["value"]
+	if !ok || bind.Mode != "twoWay" || bind.Ref != "ui.search" {
+		t.Errorf("bindings = %+v", in.Bindings)
 	}
 }
