@@ -16,7 +16,7 @@ func TestDefaultConfig(t *testing.T) {
 	if c.MaxExpressionLength != 1024 {
 		t.Errorf("MaxExpressionLength = %d, want 1024", c.MaxExpressionLength)
 	}
-	if err := c.validate(); err != nil {
+	if err := c.Validate(); err != nil {
 		t.Fatalf("DefaultConfig failed validate: %v", err)
 	}
 }
@@ -37,7 +37,7 @@ func TestConfigValidate(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c := DefaultConfig() // fresh copy per case: mutations must not leak
 			tc.mutate(&c)
-			if err := c.validate(); err == nil {
+			if err := c.Validate(); err == nil {
 				t.Error("expected error, got nil")
 			}
 		})

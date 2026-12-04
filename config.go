@@ -23,12 +23,16 @@ func DefaultConfig() Config {
 	}
 }
 
-// validate reports whether the limits are sane. It rejects non-positive
+// Validate reports whether the limits are sane. It rejects non-positive
 // values (a zero limit would reject every document) and an absurdly large
 // MaxDocumentSize, both of which always signal a caller bug. It returns a
 // plain error: config validation happens before any document exists, so
 // there is no file/line to attach a structured *Error to.
-func (c Config) validate() error {
+//
+// Validate is exported because consumers of Config (notably the parser)
+// must be able to check validity; Engine construction calls it once,
+// and Parse* re-checks defensively since Config is a plain struct.
+func (c Config) Validate() error {
 	if c.MaxDocumentSize <= 0 {
 		return fmt.Errorf("goxmlview: MaxDocumentSize must be positive, got %d", c.MaxDocumentSize)
 	}
