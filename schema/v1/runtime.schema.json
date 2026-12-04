@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tidjee-dev/goxmlview/schema/v1/runtime.schema.json",
+  "title": "GXV v1 Runtime View Definition",
+  "description": "Compiled, frontend-independent UI definition. Normative shape is defined in docs/GXV-SPEC.md section 11; this file is an informative validator for tooling and CI. The Go runtime structs remain authoritative.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "type", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9_.-]+$" },
+    "type": { "enum": ["generic", "list", "form", "detail", "kanban"] },
+    "root": { "$ref": "#/$defs/node" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["type", "properties", "bindings", "events", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "properties": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/propertyValue" }
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/binding" }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/event" }
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "propertyValue": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["string", "integer", "number", "boolean", "enum", "translation", "expression", "dataset", "field", "action"] },
+        "value": {},
+        "key": { "type": "string" },
+        "source": { "type": "string" },
+        "name": { "type": "string" },
+        "path": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "string" } } },
+          "then": { "required": ["kind", "value"], "properties": { "value": { "type": "string", "maxLength": 500 } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "integer" } } },
+          "then": { "required": ["kind", "value"], "properties": { "value": { "type": "integer" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "number" } } },
+          "then": { "required": ["kind", "value"], "properties": { "value": { "type": "number" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "boolean" } } },
+          "then": { "required": ["kind", "value"], "properties": { "value": { "type": "boolean" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "enum" } } },
+          "then": { "required": ["kind", "value"], "properties": { "value": { "type": "string" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "translation" } } },
+          "then": { "required": ["kind", "key"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "expression" } } },
+          "then": { "required": ["kind", "source"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "dataset" } } },
+          "then": { "required": ["kind", "name"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "field" } } },
+          "then": { "required": ["kind", "path"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "action" } } },
+          "then": { "required": ["kind", "name"] }
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "required": ["ref", "mode"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "mode": { "enum": ["oneWay", "twoWay"] }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["action"],
+      "additionalProperties": false,
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    }
+  }
+}

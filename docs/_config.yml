@@ -1,0 +1,6 @@
+title: goxmlview (GXV)
+description: XML-based UI definition engine — specification and schemas.
+theme: minima
+exclude:
+  - 1/
+  - .vscode/

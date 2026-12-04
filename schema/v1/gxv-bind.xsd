@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GXV bind-namespace attributes (two-way bindings).
+
+  Target namespace: https://github.com/tidjee-dev/goxmlview/bind
+  Canonical location (GitHub Pages, once enabled):
+    https://tidjee-dev.github.io/goxmlview-demo/schema/v1/gxv-bind.xsd
+  Repo location: schema/v1/gxv-bind.xsd
+
+  Why a separate namespace?
+  In instance documents authors write `bind:value="ui.search"`. Go's
+  encoding/xml splits this on ':' into Space="bind" / Local="value" WITHOUT
+  requiring an xmlns:bind declaration (verified by decode test). XSD, however,
+  cannot declare a prefixed attribute without a namespace, so strict XSD
+  validators (xmllint, IDEs) REQUIRE `xmlns:bind="https://github.com/tidjee-dev/goxmlview/bind"`
+  on the document. The Go parser accepts documents WITH or WITHOUT that
+  declaration; XSD validation requires it. This file defines the bind
+  attributes for the strict path. The Go validator remains normative where
+  the two disagree (e.g. mutual-exclusion rules XSD 1.0 cannot express).
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    targetNamespace="https://github.com/tidjee-dev/goxmlview/bind"
+    xmlns:bind="https://github.com/tidjee-dev/goxmlview/bind"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified">
+
+  <xsd:attribute name="value" type="xsd:string">
+    <xsd:annotation>
+      <xsd:documentation>Two-way binding target. GXV v1: must be a bare ui.* or state.* reference.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:attribute>
+
+  <xsd:attribute name="checked" type="xsd:string">
+    <xsd:annotation>
+      <xsd:documentation>Two-way binding target for checkbox. Same rules as value.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:attribute>
+
+</xsd:schema>
