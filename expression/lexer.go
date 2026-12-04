@@ -12,24 +12,24 @@ import (
 type TokenKind string
 
 const (
-	KindIdent  TokenKind = "ident"
-	KindDot    TokenKind = "dot"
-	KindString TokenKind = "string"
-	KindNumber TokenKind = "number"
-	KindTrue   TokenKind = "true"
-	KindFalse  TokenKind = "false"
-	KindNull   TokenKind = "null"
-	KindEq     TokenKind = "eq"  // ==
-	KindNotEq  TokenKind = "neq" // !=
-	KindGt     TokenKind = "gt"  // >
-	KindGtEq   TokenKind = "gte" // >=
-	KindLt     TokenKind = "lt"  // <
-	KindLtEq   TokenKind = "lte" // <=
-	KindAnd    TokenKind = "and" // &&
-	KindOr     TokenKind = "or"  // ||
-	KindNot    TokenKind = "not" // !
-	KindLParen TokenKind = "lparen"
-	KindRParen TokenKind = "rparen"
+	TokIdent  TokenKind = "ident"
+	TokDot    TokenKind = "dot"
+	TokString TokenKind = "string"
+	TokNumber TokenKind = "number"
+	TokTrue   TokenKind = "true"
+	TokFalse  TokenKind = "false"
+	TokNull   TokenKind = "null"
+	TokEq     TokenKind = "eq"  // ==
+	TokNotEq  TokenKind = "neq" // !=
+	TokGt     TokenKind = "gt"  // >
+	TokGtEq   TokenKind = "gte" // >=
+	TokLt     TokenKind = "lt"  // <
+	TokLtEq   TokenKind = "lte" // <=
+	TokAnd    TokenKind = "and" // &&
+	TokOr     TokenKind = "or"  // ||
+	TokNot    TokenKind = "not" // !
+	TokLParen TokenKind = "lparen"
+	TokRParen TokenKind = "rparen"
 )
 
 // Token is one lexical unit. Offset is the 0-based rune offset of the
@@ -80,42 +80,42 @@ func (l *lexer) step() error {
 	if l.pos+1 < len(l.src) {
 		switch string(l.src[l.pos : l.pos+2]) {
 		case "==":
-			l.emit(KindEq, 2)
+			l.emit(TokEq, 2)
 			return nil
 		case "!=":
-			l.emit(KindNotEq, 2)
+			l.emit(TokNotEq, 2)
 			return nil
 		case ">=":
-			l.emit(KindGtEq, 2)
+			l.emit(TokGtEq, 2)
 			return nil
 		case "<=":
-			l.emit(KindLtEq, 2)
+			l.emit(TokLtEq, 2)
 			return nil
 		case "&&":
-			l.emit(KindAnd, 2)
+			l.emit(TokAnd, 2)
 			return nil
 		case "||":
-			l.emit(KindOr, 2)
+			l.emit(TokOr, 2)
 			return nil
 		}
 	}
 	switch {
 	case c == '(':
-		l.emit(KindLParen, 1)
+		l.emit(TokLParen, 1)
 	case c == ')':
-		l.emit(KindRParen, 1)
+		l.emit(TokRParen, 1)
 	case c == '.':
 		// Dots are always separate tokens; the parser assembles
 		// references. A dot consumed into a number happens in
 		// lexNumber exactly once — "1.2.3" lexes as Number Dot
 		// Number and dies in the parser, where it belongs.
-		l.emit(KindDot, 1)
+		l.emit(TokDot, 1)
 	case c == '>':
-		l.emit(KindGt, 1)
+		l.emit(TokGt, 1)
 	case c == '<':
-		l.emit(KindLt, 1)
+		l.emit(TokLt, 1)
 	case c == '!':
-		l.emit(KindNot, 1)
+		l.emit(TokNot, 1)
 	case c == '"' || c == '\'':
 		return l.lexString()
 	case c == '-' && l.pos+1 < len(l.src) && isDigit(l.src[l.pos+1]):
@@ -158,7 +158,7 @@ func (l *lexer) lexNumber() error {
 			l.pos++
 		}
 	}
-	l.toks = append(l.toks, Token{Kind: KindNumber, Text: string(l.src[start:l.pos]), Offset: start})
+	l.toks = append(l.toks, Token{Kind: TokNumber, Text: string(l.src[start:l.pos]), Offset: start})
 	return nil
 }
 
@@ -168,14 +168,14 @@ func (l *lexer) lexIdentOrKeyword() error {
 		l.pos++
 	}
 	word := string(l.src[start:l.pos])
-	kind := KindIdent
+	kind := TokIdent
 	switch word {
 	case "true":
-		kind = KindTrue
+		kind = TokTrue
 	case "false":
-		kind = KindFalse
+		kind = TokFalse
 	case "null":
-		kind = KindNull
+		kind = TokNull
 	}
 	l.toks = append(l.toks, Token{Kind: kind, Text: word, Offset: start})
 	return nil
@@ -201,7 +201,7 @@ func (l *lexer) lexString() error {
 		}
 		if c == quote {
 			l.pos++
-			l.toks = append(l.toks, Token{Kind: KindString, Text: b.String(), Offset: start})
+			l.toks = append(l.toks, Token{Kind: TokString, Text: b.String(), Offset: start})
 			return nil
 		}
 		if c == '\\' {

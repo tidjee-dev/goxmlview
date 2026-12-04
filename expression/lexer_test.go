@@ -53,7 +53,7 @@ func TestLexEmpty(t *testing.T) {
 
 func TestLexReference(t *testing.T) {
 	toks := lexKinds(t, "state.saving")
-	assertKinds(t, "state.saving", KindIdent, KindDot, KindIdent)
+	assertKinds(t, "state.saving", TokIdent, TokDot, TokIdent)
 	if toks[0].Text != "state" || toks[0].Offset != 0 {
 		t.Errorf("got %+v", toks[0])
 	}
@@ -65,36 +65,36 @@ func TestLexReference(t *testing.T) {
 func TestLexFullExpression(t *testing.T) {
 	toks := lexKinds(t, `state.saving || !permissions.contacts.edit`)
 	assertKinds(t, `state.saving || !permissions.contacts.edit`,
-		KindIdent, KindDot, KindIdent,
-		KindOr,
-		KindNot, KindIdent, KindDot, KindIdent, KindDot, KindIdent)
+		TokIdent, TokDot, TokIdent,
+		TokOr,
+		TokNot, TokIdent, TokDot, TokIdent, TokDot, TokIdent)
 	if toks[3].Offset != 13 || toks[4].Offset != 16 {
 		t.Errorf("offsets: %+v", toks)
 	}
 }
 
 func TestLexOperators(t *testing.T) {
-	assertKinds(t, "a==b", KindIdent, KindEq, KindIdent)
-	assertKinds(t, "a != b", KindIdent, KindNotEq, KindIdent)
-	assertKinds(t, "a>=b", KindIdent, KindGtEq, KindIdent)
-	assertKinds(t, "a<=b", KindIdent, KindLtEq, KindIdent)
-	assertKinds(t, "a>b", KindIdent, KindGt, KindIdent)
-	assertKinds(t, "a<b", KindIdent, KindLt, KindIdent)
-	assertKinds(t, "!a", KindNot, KindIdent)
-	assertKinds(t, "(a)", KindLParen, KindIdent, KindRParen)
-	assertKinds(t, "a&&b", KindIdent, KindAnd, KindIdent)
+	assertKinds(t, "a==b", TokIdent, TokEq, TokIdent)
+	assertKinds(t, "a != b", TokIdent, TokNotEq, TokIdent)
+	assertKinds(t, "a>=b", TokIdent, TokGtEq, TokIdent)
+	assertKinds(t, "a<=b", TokIdent, TokLtEq, TokIdent)
+	assertKinds(t, "a>b", TokIdent, TokGt, TokIdent)
+	assertKinds(t, "a<b", TokIdent, TokLt, TokIdent)
+	assertKinds(t, "!a", TokNot, TokIdent)
+	assertKinds(t, "(a)", TokLParen, TokIdent, TokRParen)
+	assertKinds(t, "a&&b", TokIdent, TokAnd, TokIdent)
 }
 
 func TestLexLiterals(t *testing.T) {
-	assertKinds(t, "true", KindTrue)
-	assertKinds(t, "false", KindFalse)
-	assertKinds(t, "null", KindNull)
-	assertKinds(t, "42", KindNumber)
-	assertKinds(t, "3.5", KindNumber)
-	assertKinds(t, "-5", KindNumber)
+	assertKinds(t, "true", TokTrue)
+	assertKinds(t, "false", TokFalse)
+	assertKinds(t, "null", TokNull)
+	assertKinds(t, "42", TokNumber)
+	assertKinds(t, "3.5", TokNumber)
+	assertKinds(t, "-5", TokNumber)
 
 	toks := lexKinds(t, `"a\"b"`)
-	if len(toks) != 1 || toks[0].Kind != KindString || toks[0].Text != `a"b` {
+	if len(toks) != 1 || toks[0].Kind != TokString || toks[0].Text != `a"b` {
 		t.Errorf("escaped string: %+v", toks)
 	}
 	toks = lexKinds(t, `'it\'s'`)
@@ -107,7 +107,7 @@ func TestLexNumberDotNumber(t *testing.T) {
 	// "1.2.3" is lexically three tokens; the parser rejects the shape.
 	// The lexer judges characters, the parser judges grammar.
 	toks := lexKinds(t, "1.2.3")
-	assertKinds(t, "1.2.3", KindNumber, KindDot, KindNumber)
+	assertKinds(t, "1.2.3", TokNumber, TokDot, TokNumber)
 	if toks[0].Text != "1.2" || toks[2].Text != "3" {
 		t.Errorf("texts: %+v", toks)
 	}
@@ -115,7 +115,7 @@ func TestLexNumberDotNumber(t *testing.T) {
 
 func TestLexAdjacentIdentNumber(t *testing.T) {
 	// "123abc" splits; juxtaposition dies in the parser, not here.
-	assertKinds(t, "123abc", KindNumber, KindIdent)
+	assertKinds(t, "123abc", TokNumber, TokIdent)
 }
 
 func TestLexErrors(t *testing.T) {
