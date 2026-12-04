@@ -14,7 +14,7 @@ import (
 	"sort"
 	"sync"
 
-	goxmlview "github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview"
 )
 
 // Registry maps component names to definitions. Each instance is

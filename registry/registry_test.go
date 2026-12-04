@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	goxmlview "github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview"
 )
 
 func mustRegister(t *testing.T, r *Registry, d ComponentDefinition) {

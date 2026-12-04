@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	goxmlview "github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview"
 )
 
 const testNS = "https://github.com/tidjee-dev/goxmlview"

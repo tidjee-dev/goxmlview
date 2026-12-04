@@ -12,7 +12,7 @@ import (
 	"io"
 	"os"
 
-	goxmlview "github.com/tidjee-dev/goxmlview"
+	"github.com/tidjee-dev/goxmlview"
 	"github.com/tidjee-dev/goxmlview/definition"
 )
 
